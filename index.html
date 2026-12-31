@@ -9392,7 +9392,7 @@ document.addEventListener("click",function(e){
       overlay.querySelector("#ludoCreate").onclick=function(){api("/api/games/ludo/rooms","POST",{name:overlay.querySelector("#ludoRoomName").value}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش نعمل غرفة: "+e.message)})};
       overlay.querySelector("#ludoJoin").onclick=function(){var code=overlay.querySelector("#ludoCode").value.trim().toUpperCase();if(!code){alert("اكتب كود الغرفة");return}api("/api/games/ludo/rooms/join","POST",{code:code}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش ندخل: "+e.message)})};
       overlay.querySelector("#ludoMic").onclick=voiceToggle;
-      overlay.querySelector("#ludoStart").onclick=function(){if(room)api("/api/games/ludo/rooms/"+room.code+"/start","POST",{}).then(applyRoom).catch(function(e){alert(e.message)})};
+      overlay.querySelector("#ludoStart").onclick=function(){if(room&&room.players&&room.players.length<2){room=null;stopPoll();overlay.querySelector("#ludoRoomInfo").innerHTML="بتلعب لوحدك ضد الكمبيوتر 🤖";overlay.querySelector("#ludoStart").style.display="none";newGame();setDice(6);render();return}if(room)api("/api/games/ludo/rooms/"+room.code+"/start","POST",{}).then(applyRoom).catch(function(e){alert(e.message)})};
       diceBtn.onclick=function(){if(room){diceBtn.disabled=true;api("/api/games/ludo/rooms/"+room.code+"/roll","POST",{}).then(applyRoom).catch(function(e){alert(e.message);render()})}else roll()};
       overlay.querySelector("#ludoAgain").onclick=function(){room=null;stopPoll();overlay.querySelector("#ludoRoomInfo").innerHTML="";overlay.querySelector("#ludoStart").style.display="none";newGame();setDice(6);render();};
     }
