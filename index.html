@@ -2366,7 +2366,20 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
 .mall2 [data-mall-tab="cart"],.mall2-bottom [data-mall-tab="cart"]{display:none!important}
 #view-services .view-head p{font-size:0!important}
 #view-services .view-head p::after{content:"خدمات حقيقية من مقدمين مسجلين في قمرزونا.";font-size:16px}
-</style></head>
+</style><script>
+document.addEventListener("click",function(e){
+ var b=e.target.closest&&e.target.closest("#accountBtn");
+ if(!b)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ var old=document.getElementById("accountPopup");if(old)old.remove();
+ var u=window.QamarzunaPi&&window.QamarzunaPi.apiUser?window.QamarzunaPi.apiUser():null;
+ var d=document.createElement("div");d.id="accountPopup";
+ d.style.cssText="position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:20px";
+ d.innerHTML='<div style="background:#fff;color:#10233f;border-radius:22px;padding:24px;max-width:420px;width:100%;text-align:center"><h3>👤 حسابي</h3><p>'+(u?("مسجل دخولك بـPi باسم "+u.pi_username+" ✅"):"مش مسجل دخولك بـPi دلوقتي.")+'</p><button onclick="document.getElementById(\'accountPopup\').remove()" style="width:100%;padding:14px;border:0;border-radius:14px;background:#5B2D8E;color:#fff;font-weight:800">إغلاق</button></div>';
+ document.body.appendChild(d);
+},true);
+</script>
+</head>
 <body class="gated">
 <div id="qamarIntro" role="dialog" aria-label="افتتاحية قمرزونا">
   <div class="light"></div>
@@ -2509,7 +2522,7 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
       <svg><use href="#i-search"/></svg>
     </button>
     <button class="icon-btn" id="accountBtn" type="button" aria-label="حسابي والاشتراك">
-      <svg><use href="#i-users"/></svg>
+      <span style="font-size:20px">👤</span>
     </button>
     <button class="icon-btn" id="cartBtn" aria-label="سلة التسوق">
       <svg><use href="#i-cart"/></svg>
