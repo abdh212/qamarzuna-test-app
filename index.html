@@ -8678,6 +8678,11 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
     var user=window.QamarzunaPi&&window.QamarzunaPi.apiUser?window.QamarzunaPi.apiUser():null;
     status.textContent=user?("مسجل دخولك بـPi باسم "+user.pi_username+" ✅"):"مش مسجل دخولك بـPi دلوقتي.";
   }
+  var topBtn=document.getElementById("accountBtn");
+  if(topBtn)topBtn.addEventListener("click",function(e){
+    e.stopImmediatePropagation();e.preventDefault();
+    refresh();panel.style.display="grid";
+  },true);
   document.querySelectorAll("[data-mall-tab='mine']").forEach(function(b){
     b.addEventListener("click",function(e){
       if(b.textContent.indexOf("حسابي")>=0){
