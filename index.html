@@ -9191,7 +9191,7 @@ document.addEventListener("click",function(e){
       var inYard=(r<6||r>8)&&(c<6||c>8);
       if(inYard){
         var yc=COLORS[yardColor(r,c)];
-        bg="linear-gradient(145deg,"+yc+","+yc+"dd)";
+        bg=yc;
         border="0";
         var ir=r<6?r:r-9,ic=c<6?c:c-9;
         if(ir>=1&&ir<=4&&ic>=1&&ic<=4){bg="#ffffff";border="0";}
@@ -9200,11 +9200,14 @@ document.addEventListener("click",function(e){
           border="0";
         }
       }
-      if(r>=6&&r<=8&&c>=6&&c<=8){
-        bg=(r===7&&c===7)?"conic-gradient(from 45deg,#43a047 0 25%,#f9a825 0 50%,#1e88e5 0 75%,#e53935 0)":
-           (r<7&&c<7)?"#e53935":(r<7)?"#43a047":(c<7)?"#1e88e5":"#f9a825";
-        if(r===7&&c===7)label="★";
+      if(r===7&&c===7){
+        bg="conic-gradient(from 45deg,#43a047 0 25%,#f9a825 0 50%,#1e88e5 0 75%,#e53935 0)";
+        label="★";
       }
+      if(r===6&&c===7)bg=COLORS[1];
+      if(r===7&&c===6)bg=COLORS[0];
+      if(r===7&&c===8)bg=COLORS[2];
+      if(r===8&&c===7)bg=COLORS[3];
       PATH.forEach(function(p,i){if(p[0]===r&&p[1]===c&&SAFE[i])label="★";});
       HOME.forEach(function(h,p){h.forEach(function(x){if(x[0]===r&&x[1]===c)bg="linear-gradient(145deg,"+COLORS[p]+","+COLORS[p]+"cc)";});});
       START.forEach(function(s,p){if(PATH[s][0]===r&&PATH[s][1]===c){bg="linear-gradient(145deg,"+COLORS[p]+","+COLORS[p]+"cc)";label="★";}});
