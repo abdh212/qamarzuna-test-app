@@ -9061,7 +9061,20 @@ return fetch("https://qamarzuna-api-test.abdoabdoh87.workers.dev/api/admin/payme
 a.disabled=false;a.textContent="دفعة A2U تجريبية — 0.01";
 if(d.ok){var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:100000;background:rgba(6,20,16,.55);display:flex;align-items:center;justify-content:center;padding:20px";o.innerHTML='<div style="background:linear-gradient(160deg,#0b3b2e,#0f766e);color:#fff;border-radius:24px;padding:28px 24px;max-width:340px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45);font-family:inherit"><div style="width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:#22c55e;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900">✓</div><div style="font-size:24px;font-weight:900;margin-bottom:6px">تمت الدفعة بنجاح</div><div style="opacity:.9;font-size:15px;margin-bottom:14px">وصلت 0.01 Test Pi إلى '+(u||"محفظتك")+'</div><div style="direction:ltr;font-size:11px;opacity:.75;word-break:break-all;margin-bottom:18px">'+d.txid+'</div><button id="a2uOk" style="background:#fff;color:#0b3b2e;border:0;border-radius:999px;padding:12px 38px;font-size:16px;font-weight:900">تمام</button></div>';document.body.appendChild(o);o.querySelector("#a2uOk").onclick=function(){o.remove()};o.onclick=function(e){if(e.target===o)o.remove()}}else{alert("فشلت: "+(d.error?d.error.message:JSON.stringify(d)))}
 }).catch(function(e){a.disabled=false;a.textContent="دفعة A2U تجريبية — 0.01";alert("خطأ: "+e.message)})};
-document.body.appendChild(a)})();
+document.body.appendChild(a);
+var st=document.createElement("button");st.textContent="👥 عدد المستخدمين";
+st.style.cssText="position:fixed;left:12px;bottom:206px;z-index:9999;padding:12px 16px;border:0;border-radius:999px;background:#6d28d9;color:#fff;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25)";
+st.onclick=function(){st.disabled=true;st.textContent="جارٍ العد...";
+window.QamarzunaPi.signIn().then(function(){
+return fetch("https://qamarzuna-api-test.abdoabdoh87.workers.dev/api/admin/stats",{headers:{Authorization:"Bearer "+window.QamarzunaPi.apiToken()}});
+}).then(function(r){return r.json()}).then(function(d){
+st.disabled=false;st.textContent="👥 عدد المستخدمين";
+if(!d.ok){alert("فشل: "+(d.error?d.error.message:JSON.stringify(d)));return}
+var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:100000;background:rgba(20,10,40,.55);display:flex;align-items:center;justify-content:center;padding:20px";
+o.innerHTML='<div style="background:linear-gradient(160deg,#3b1470,#6d28d9);color:#fff;border-radius:24px;padding:26px 22px;max-width:340px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45)"><div style="font-size:44px;font-weight:900">'+d.users+'</div><div style="font-size:17px;font-weight:800;margin-bottom:12px">مستخدم مسجل</div><div style="font-size:14px;opacity:.92;margin-bottom:6px">الإعلانات: '+d.listings+' (معتمد '+d.approved+' • مستني '+d.pending+')</div><div style="direction:ltr;font-size:12px;opacity:.8;word-break:break-word;max-height:110px;overflow:auto;margin-bottom:16px">'+d.usernames.join(" • ")+'</div><button id="stOk" style="background:#fff;color:#3b1470;border:0;border-radius:999px;padding:12px 38px;font-size:16px;font-weight:900">تمام</button></div>';
+document.body.appendChild(o);o.querySelector("#stOk").onclick=function(){o.remove()};o.onclick=function(e){if(e.target===o)o.remove()};
+}).catch(function(e){st.disabled=false;st.textContent="👥 عدد المستخدمين";alert("خطأ: "+e.message)})};
+document.body.appendChild(st)})();
 </script>
 <script>
 document.addEventListener("click",function(e){
