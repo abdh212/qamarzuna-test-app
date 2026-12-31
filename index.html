@@ -9043,5 +9043,24 @@ document.addEventListener("click",function(e){
   }
 },true);
 </script>
+<script>
+(function(){
+ var b=document.getElementById("accountBtn");
+ if(!b)return;
+ b.style.position="relative";b.style.zIndex="9999";
+ function open(e){
+  e.preventDefault();e.stopImmediatePropagation();
+  var old=document.getElementById("accountPopup");if(old)old.remove();
+  var u=window.QamarzunaPi&&window.QamarzunaPi.apiUser?window.QamarzunaPi.apiUser():null;
+  var d=document.createElement("div");d.id="accountPopup";
+  d.style.cssText="position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px";
+  d.innerHTML='<div style="background:#fff;color:#10233f;border-radius:22px;padding:24px;max-width:420px;width:100%;text-align:center;font-family:inherit"><h3 style="margin:0 0 12px">👤 حسابي</h3><p>'+(u?("مسجل دخولك بـPi باسم "+u.pi_username+" ✅"):"مش مسجل دخولك بـPi دلوقتي.")+'</p><button id="accountPopupClose" style="width:100%;padding:14px;border:0;border-radius:14px;background:#5B2D8E;color:#fff;font:inherit;font-weight:800">إغلاق</button></div>';
+  document.body.appendChild(d);
+  document.getElementById("accountPopupClose").onclick=function(){d.remove()};
+ }
+ b.addEventListener("touchend",open,{capture:true});
+ b.addEventListener("click",open,true);
+})();
+</script>
 </body>
 </html>
