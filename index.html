@@ -7,7 +7,7 @@
 <script>/* الوضع الليلي/النهاري: يبدأ من إعداد الجهاز، والزر اللي فوق يبدّله فوراً */
 document.documentElement.setAttribute("data-theme",
   (window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light");</script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.minepi.com https://socialchain.app; media-src 'self' https:; connect-src 'self' https://socialchain.app https://*.minepi.com https://*.pinet.com https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com https://qamarzuna-api-test.abdoabdoh87.workers.dev; frame-src 'self' https://socialchain.app https://*.minepi.com https://*.pinet.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co https://*.minepi.com https://socialchain.app; media-src 'self' https:; connect-src 'self' https://socialchain.app https://*.minepi.com https://*.pinet.com https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com https://qamarzuna-api-test.abdoabdoh87.workers.dev https://qamarzuna-api-prod.abdoabdoh87.workers.dev; frame-src 'self' https://socialchain.app https://*.minepi.com https://*.pinet.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <script>
 /* Pi Network sign-in (App Studio integration). This runs immediately in
@@ -58,7 +58,7 @@ function ensureReady(){
 }
 function exchangeAccessToken(accessToken){
   if(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)){
-    return fetch("https://qamarzuna-api-test.abdoabdoh87.workers.dev/api/auth/pi",{
+    return fetch((/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev")+"/api/auth/pi",{
       method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({accessToken:accessToken})
     }).then(function(r){if(!r.ok)throw new Error("QAMARZUNA_API_AUTH_FAILED_"+r.status);return r.json()})
@@ -78,7 +78,7 @@ function exchangeAccessToken(accessToken){
     /* Session token stays in memory only; never persisted. */
     sessionToken=data.sessionToken;
     verifiedUser={uid:data.user.uid,username:data.user.username};
-    return fetch("https://qamarzuna-api-test.abdoabdoh87.workers.dev/api/auth/pi",{
+    return fetch((/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev")+"/api/auth/pi",{
       method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({accessToken:accessToken})
     }).then(function(r){if(!r.ok)throw new Error("QAMARZUNA_API_AUTH_FAILED_"+r.status);return r.json()})
@@ -8148,7 +8148,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
 </script>
 <script>
 (function(){
-  var API="https://qamarzuna-api-test.abdoabdoh87.workers.dev";
+  var API=(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
   var status=document.getElementById("realListingsStatus");
   var grid=document.getElementById("realListingsGrid");
   if(!status||!grid)return;
@@ -8169,7 +8169,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
 </script>
 <script>
 (function(){
-  var API="https://qamarzuna-api-test.abdoabdoh87.workers.dev";
+  var API=(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
   var form=document.getElementById("realAdForm"),status=document.getElementById("realAdStatus");
   if(!form)return;
   function token(){return window.QamarzunaPi&&window.QamarzunaPi.apiToken?window.QamarzunaPi.apiToken():null}
@@ -8205,7 +8205,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
 </script>
 <script>
 (function(){
-  var API="https://qamarzuna-api-test.abdoabdoh87.workers.dev";
+  var API=(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
   var panel=document.getElementById("adminPanel"),box=document.getElementById("adminPending"),
       status=document.getElementById("adminStatus"),refreshBtn=document.getElementById("adminRefresh");
   if(!panel)return;
@@ -8248,7 +8248,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
 </script>
 <script>
 (function(){
-  var API="https://qamarzuna-api-test.abdoabdoh87.workers.dev";
+  var API=(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
   var myStatus=document.getElementById("myAdsStatus"),myList=document.getElementById("myAdsList"),
       msgStatus=document.getElementById("messagesStatus"),convList=document.getElementById("conversationsList"),
       threadBox=document.getElementById("threadBox"),threadTitle=document.getElementById("threadTitle"),
@@ -8381,7 +8381,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
 </script>
 <script>
 (function(){
-  var API="https://qamarzuna-api-test.abdoabdoh87.workers.dev";
+  var API=(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
   var status=document.getElementById("serviceListingsStatus"),grid=document.getElementById("serviceListingsGrid");
   if(!status||!grid)return;
   function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -8554,7 +8554,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
     var read=localStorage.getItem("qamarNotifyRead")||"";
     setBadges(items.filter(function(x){return read.indexOf(x.id)<0}).length);
   }
-  fetch("https://qamarzuna-api-test.abdoabdoh87.workers.dev/api/listings?limit=10")
+  fetch((/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev")+"/api/listings?limit=10")
     .then(function(r){return r.json()})
     .then(function(d){
       items=(d.listings||[]).map(function(x){
@@ -8588,7 +8588,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
     var token=window.QamarzunaPi&&window.QamarzunaPi.apiToken?window.QamarzunaPi.apiToken():null;
     if(!token){status.textContent="سجل دخولك بـPi الأول من أول الصفحة.";return}
     status.textContent="جاري إرسال الإعلان...";
-    fetch("https://qamarzuna-api-test.abdoabdoh87.workers.dev/api/listings",{
+    fetch((/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev")+"/api/listings",{
       method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
       body:JSON.stringify({
@@ -8734,7 +8734,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
 </script>
 <script>
 (function(){
-  var API="https://qamarzuna-api-test.abdoabdoh87.workers.dev";
+  var API=(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
   [["realAdForm","realAdImage"],["serviceAdForm","serviceAdImage"]].forEach(function(pair){
     var form=document.getElementById(pair[0]);if(!form||document.getElementById(pair[1]))return;
     var label=document.createElement("label");label.textContent="صورة الإعلان (اختياري)";
@@ -8784,7 +8784,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
 </script>
 <script>
 (function(){
-  fetch("https://qamarzuna-api-test.abdoabdoh87.workers.dev/api/listings?limit=50")
+  fetch((/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev") +"/api/listings?limit=50")
     .then(function(r){return r.json()})
     .then(function(d){
       var byTitle={};
@@ -8837,7 +8837,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
 </script>
 <script>
 (function(){
-  var API="https://qamarzuna-api-test.abdoabdoh87.workers.dev";
+  var API=(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
   function token(){return window.QamarzunaPi&&window.QamarzunaPi.apiToken?window.QamarzunaPi.apiToken():null}
   function compress(file){
     return new Promise(function(resolve,reject){
@@ -8981,7 +8981,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
         var title=prompt("عنوان الإعلان الجديد");if(!title)return;
         var desc=prompt("وصف الإعلان الجديد");if(!desc)return;
         var token=window.QamarzunaPi&&QamarzunaPi.apiToken&&QamarzunaPi.apiToken();
-        fetch("https://qamarzuna-api-test.abdoabdoh87.workers.dev/api/listings/"+archive.dataset.archive,{
+        fetch((/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev") +"/api/listings/"+archive.dataset.archive,{
           method:"PATCH",headers:{"content-type":"application/json",authorization:"Bearer "+token},
           body:JSON.stringify({title:title,description:desc})
         }).then(function(r){
@@ -8998,7 +8998,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
       btn.addEventListener("click",function(){
         var reason=prompt("سبب البلاغ");if(!reason)return;
         var token=window.QamarzunaPi&&QamarzunaPi.apiToken&&QamarzunaPi.apiToken();
-        fetch("https://qamarzuna-api-test.abdoabdoh87.workers.dev/api/listings/"+contact.dataset.contact+"/report",{
+        fetch((/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev") +"/api/listings/"+contact.dataset.contact+"/report",{
           method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+token},
           body:JSON.stringify({reason:reason})
         }).then(function(r){btn.textContent=r.ok?"وصل البلاغ للإدارة ✅":"ما قدرناش نبعت البلاغ"});
@@ -9043,7 +9043,7 @@ document.addEventListener("input",function(e){
 var b=document.createElement("button");b.textContent="تجربة دفع Testnet — 0.01";
 b.style.cssText="position:fixed;left:12px;bottom:96px;z-index:9999;padding:12px 16px;border:0;border-radius:999px;background:#6d28a8;color:#fff;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25)";
 b.onclick=function(){b.disabled=true;b.textContent="جارٍ فتح الدفع التجريبي...";
-function api(path,body){return fetch("https://qamarzuna-api-test.abdoabdoh87.workers.dev"+path,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.QamarzunaPi.apiToken()},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error(path+" "+r.status);return r.json()})}
+function api(path,body){return fetch((/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev")+path,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.QamarzunaPi.apiToken()},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error(path+" "+r.status);return r.json()})}
 window.QamarzunaPi.signIn().then(function(){return window.Pi.createPayment({amount:0.01,memo:"Qamarzuna Testnet payment test",metadata:{purpose:"qamarzuna_test_payment"}},{
 onReadyForServerApproval:function(id){api("/api/payments/approve",{paymentId:id}).catch(function(e){alert("فشل اعتماد الدفع: "+e.message)})},
 onReadyForServerCompletion:function(id,txid){api("/api/payments/complete",{paymentId:id,txid:txid}).then(function(){b.textContent="تمت تجربة الدفع ✅"}).catch(function(e){alert("فشل إكمال الدفع: "+e.message)})},
