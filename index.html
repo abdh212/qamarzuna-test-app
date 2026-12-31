@@ -8273,11 +8273,22 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
       myList.innerHTML=items.map(function(x){
         return '<article class="prod" style="margin:12px 0;padding:14px"><h4>'+esc(x.title)+'</h4><p>'+esc(x.description)+'</p>'+
         '<p class="sub">الحالة: '+esc(statusAr[x.status]||x.status)+(x.city?' · '+esc(x.city):"")+'</p>'+
-        (x.status!=="archived"?'<button class="btn" type="button" data-archive="'+esc(x.id)+'" style="width:100%">إخفاء الإعلان</button>':"")+'</article>';
+        '<button class="btn" type="button" data-edit="'+esc(x.id)+'" data-title="'+esc(x.title)+'" data-desc="'+esc(x.description)+'" style="width:100%;margin-bottom:8px">تعديل الإعلان</button>'+(x.status==="archived"?'<button class="btn" type="button" data-restore="'+esc(x.id)+'" style="width:100%">إظهار الإعلان</button>':'<button class="btn" type="button" data-archive="'+esc(x.id)+'" style="width:100%">إخفاء الإعلان</button>')+'</article>';
       }).join("");
     }).catch(function(e){myStatus.textContent="ما قدرناش نحمّل إعلاناتك: "+e.message});
   }
   myList.addEventListener("click",function(e){
+    var r=e.target.closest("[data-restore]");
+    if(r){r.disabled=true;api("/api/listings/"+encodeURIComponent(r.getAttribute("data-restore"))+"/restore",{method:"POST"}).then(loadMine).catch(function(err){r.disabled=false;myStatus.textContent="ما قدرناش نظهر الإعلان: "+err.message});return}
+    var ed=e.target.closest("[data-edit]");
+    if(ed){
+      var title=prompt("عنوان الإعلان",ed.getAttribute("data-title"));if(title===null)return;
+      var desc=prompt("وصف الإعلان",ed.getAttribute("data-desc"));if(desc===null)return;
+      ed.disabled=true;
+      api("/api/listings/"+encodeURIComponent(ed.getAttribute("data-edit")),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:title,description:desc})})
+      .then(loadMine).catch(function(err){ed.disabled=false;myStatus.textContent="ما قدرناش نعدّل الإعلان: "+err.message});
+      return;
+    }
     var b=e.target.closest("[data-archive]");if(!b)return;
     if(!confirm("تخفي الإعلان ده من قمرزونا؟"))return;
     b.disabled=true;
