@@ -9226,12 +9226,12 @@ document.addEventListener("click",function(e){
       var off=(n-1)*1.6;
       var el=document.createElement("button");el.type="button";el.className="ludo-token";
       var can=(room?state.turn===room.myColor:state.turn===0)&&state.movable.indexOf(t)>=0;
-      el.style.cssText="position:absolute;width:6.2%;height:7.6%;background:transparent;border:0;padding:0;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45));transform:translate(-50%,-62%);left:calc("+((co[1]+0.5)/15*100)+"% + "+off+"px);top:calc("+((co[0]+0.5)/15*100)+"% + "+off+"px);z-index:"+(10+n)+";cursor:"+(can?"pointer":"default")+";"+(can?"animation:ludoPulse .7s infinite alternate":"");
+      el.style.cssText="position:absolute;width:6.8%;height:8.4%;background:transparent;border:0;padding:0;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45));transform:translate(-50%,-62%);left:calc("+((co[1]+0.5)/15*100)+"% + "+off+"px);top:calc("+((co[0]+0.5)/15*100)+"% + "+off+"px);z-index:"+(10+n)+";cursor:"+(can?"pointer":"default")+";"+(can?"animation:ludoPulse .7s infinite alternate":"");
       el.innerHTML='<svg viewBox="0 0 100 120" width="100%" height="100%">'+
         '<ellipse cx="50" cy="108" rx="34" ry="9" fill="rgba(0,0,0,.28)"/>'+
-        '<path d="M28 104 Q32 66 42 50 L58 50 Q68 66 72 104 Q50 114 28 104Z" fill="'+COLORS[p]+'"/>'+
-        '<path d="M28 104 Q32 66 42 50 L50 50 L50 110 Q38 110 28 104Z" fill="rgba(255,255,255,.28)"/>'+
-        '<path d="M58 50 Q68 66 72 104 Q62 110 50 110 L50 50Z" fill="rgba(0,0,0,.22)"/>'+
+        '<path d="M20 106 Q28 62 42 48 L58 48 Q72 62 80 106 Q50 118 20 106Z" fill="'+COLORS[p]+'"/>'+
+        '<path d="M20 106 Q28 62 42 48 L50 48 L50 112 Q34 112 20 106Z" fill="rgba(255,255,255,.28)"/>'+
+        '<path d="M58 48 Q72 62 80 106 Q66 112 50 112 L50 48Z" fill="rgba(0,0,0,.22)"/>'+
         '<rect x="34" y="44" width="32" height="10" rx="5" fill="'+COLORS[p]+'" stroke="rgba(255,255,255,.85)" stroke-width="2"/>'+
         '<circle cx="50" cy="28" r="20" fill="'+COLORS[p]+'" stroke="rgba(255,255,255,.9)" stroke-width="2.5"/>'+
         '<circle cx="42" cy="20" r="7" fill="rgba(255,255,255,.85)"/>'+
@@ -9271,7 +9271,7 @@ document.addEventListener("click",function(e){
   function roll(){
     if(state.over||state.busy||state.dice)return;
     state.dice=1+Math.floor(Math.random()*6);
-    setDice(state.dice);
+    showDiceForAll(state.dice);
     state.movable=movable(state.turn,state.dice);
     render();
     if(!state.movable){
@@ -9299,10 +9299,56 @@ document.addEventListener("click",function(e){
     });
     move(p,best);
   }
+  function pawnSvg(p,can){
+    return '<svg viewBox="0 0 100 120" width="100%" height="100%">'+
+      '<ellipse cx="50" cy="108" rx="34" ry="9" fill="rgba(0,0,0,.28)"/>'+
+      '<path d="M20 106 Q28 62 42 48 L58 48 Q72 62 80 106 Q50 118 20 106Z" fill="'+COLORS[p]+'"/>'+
+      '<path d="M20 106 Q28 62 42 48 L50 48 L50 112 Q34 112 20 106Z" fill="rgba(255,255,255,.28)"/>'+
+      '<path d="M58 48 Q72 62 80 106 Q66 112 50 112 L50 48Z" fill="rgba(0,0,0,.22)"/>'+
+      '<rect x="34" y="44" width="32" height="10" rx="5" fill="'+COLORS[p]+'" stroke="rgba(255,255,255,.85)" stroke-width="2"/>'+
+      '<circle cx="50" cy="28" r="20" fill="'+COLORS[p]+'" stroke="rgba(255,255,255,.9)" stroke-width="2.5"/>'+
+      '<circle cx="42" cy="20" r="7" fill="rgba(255,255,255,.85)"/>'+
+      (can?'<circle cx="50" cy="58" r="46" fill="none" stroke="#facc15" stroke-width="5" stroke-dasharray="10 7"/>':'')+'</svg>';
+  }
+  function coordFor(p,v,t){
+    if(v<0)return BASE[p][t];
+    if(v>=56)return [7,7];
+    if(v>=51)return HOME[p][v-51];
+    return PATH[(START[p]+v)%52];
+  }
+  function animateSteps(p,t,from,to,done){
+    if(from<0||to<=from){done();return;}
+    var ghost=document.createElement("div");
+    ghost.innerHTML=pawnSvg(p,false);
+    ghost.style.cssText="position:absolute;width:6.8%;height:8.4%;z-index:60;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5));transition:left .24s ease,top .24s ease;transform:translate(-50%,-62%)";
+    boardEl.appendChild(ghost);
+    var step=from;
+    function place(v){var co=coordFor(p,v,t);ghost.style.left=((co[1]+0.5)/15*100)+"%";ghost.style.top=((co[0]+0.5)/15*100)+"%";}
+    place(step);
+    var iv=setInterval(function(){
+      step++;place(step);
+      ghost.style.transform="translate(-50%,-78%) scale(1.12)";
+      setTimeout(function(){ghost.style.transform="translate(-50%,-62%) scale(1)";},120);
+      if(step>=to){clearInterval(iv);setTimeout(function(){ghost.remove();done();},260);}
+    },260);
+  }
+  function showDiceForAll(n){
+    if(!n)return;setDice(n);
+    var big=document.createElement("div");
+    big.style.cssText="position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;background:linear-gradient(145deg,#fff,#dbe2ea);border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.55);z-index:70;animation:ludoDiceRoll .6s ease";
+    var pos={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n]||[];
+    var h="";for(var i=0;i<9;i++){if(pos.indexOf(i)>=0)h+='<span style="position:absolute;width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4b5563,#111827);left:'+(13+(i%3)*26)+'px;top:'+(13+Math.floor(i/3)*26)+'px"></span>';}
+    big.innerHTML=h;boardEl.appendChild(big);
+    setTimeout(function(){big.remove();},1100);
+  }
   function move(p,t){
-    if(state.turn!==p||state.movable.indexOf(t)<0)return;
+    if(state.turn!==p||state.movable.indexOf(t)<0||state.animating)return;
     var d=state.dice,v=state.tokens[p][t];
     var nv=v<0?0:v+d;
+    state.animating=true;state.movable=[];render();
+    animateSteps(p,t,v,nv,function(){state.animating=false;finishMove(p,t,d,v,nv);});
+  }
+  function finishMove(p,t,d,v,nv){
     state.tokens[p][t]=nv;
     var extra=(d===6||nv===56),captured=false;
     if(nv<=50){
@@ -9331,7 +9377,11 @@ document.addEventListener("click",function(e){
     render();
     if(state.turn!==0){state.busy=true;setTimeout(function(){state.busy=false;roll();},800);}
   }
+  var lastRoomEvent="";
   function applyRoom(d){
+    var prev=room&&state?JSON.parse(JSON.stringify(state.tokens)):null;
+    var isNewEvent=d.state&&d.state.event&&d.state.event!==lastRoomEvent;
+    if(isNewEvent)lastRoomEvent=d.state.event;
     room=d;state=d.state;state.over=d.status==="finished";state.busy=false;
     var info=overlay.querySelector("#ludoRoomInfo");
     var dots=["🔴","🟢","🟡","🔵"];
@@ -9340,6 +9390,13 @@ document.addEventListener("click",function(e){
       (d.status==="waiting"?(d.host?"<br>ابعت الكود لصحابك، ولما يدخلوا اضغط ابدأ.":"<br>مستني المضيف يبدأ…"):"");
     overlay.querySelector("#ludoStart").style.display=(d.host&&d.status==="waiting")?"":"none";
     render();
+    if(isNewEvent&&d.state.lastDice)showDiceForAll(d.state.lastDice);
+    if(prev&&d.status==="playing"){
+      for(var p=0;p<4;p++)for(var t=0;t<4;t++){
+        var a=prev[p][t],b=d.state.tokens[p][t];
+        if(b>a&&a>=0)animateSteps(p,t,a,b,function(){});
+      }
+    }
   }
   function startPoll(){
     stopPoll();
