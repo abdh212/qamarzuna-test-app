@@ -8991,7 +8991,7 @@ document.addEventListener("click",function(e){
 (function(){
   var PATH=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
   var HOME=[[[7,1],[7,2],[7,3],[7,4],[7,5]],[[1,7],[2,7],[3,7],[4,7],[5,7]],[[7,13],[7,12],[7,11],[7,10],[7,9]],[[13,7],[12,7],[11,7],[10,7],[9,7]]];
-  var BASE=[[[1.5,1.5],[1.5,3.5],[3.5,1.5],[3.5,3.5]],[[1.5,10.5],[1.5,12.5],[3.5,10.5],[3.5,12.5]],[[10.5,10.5],[10.5,12.5],[12.5,10.5],[12.5,12.5]],[[10.5,1.5],[10.5,3.5],[12.5,1.5],[12.5,3.5]]];
+  var BASE=[[[1,1],[1,4],[4,1],[4,4]],[[1,10],[1,13],[4,10],[4,13]],[[10,10],[10,13],[13,10],[13,13]],[[10,1],[10,4],[13,1],[13,4]]];
   var START=[0,13,26,39], SAFE={0:1,8:1,13:1,21:1,26:1,34:1,39:1,47:1};
   var COLORS=["#e53935","#43a047","#f9a825","#1e88e5"];
   var NAMES=["انت 🔴","الأخضر 🟢","الأصفر 🟡","الأزرق 🔵"];
@@ -9360,13 +9360,13 @@ document.addEventListener("click",function(e){
   function open(){
     if(!overlay){
       overlay=document.createElement("div");
-      overlay.style.cssText="position:fixed;inset:0;z-index:100001;background:linear-gradient(180deg,#1e1b4b,#312e81);overflow:auto;padding:14px;color:#fff";
+      overlay.style.cssText="position:fixed;inset:0;z-index:100001;background:linear-gradient(180deg,#1e1b4b,#312e81);overflow:auto;padding:6px;color:#fff";
       overlay.innerHTML='<style>@keyframes ludoPulse{from{scale:1}to{scale:1.22}}@keyframes ludoDiceRoll{0%{transform:rotate(-8deg) translateY(0)}35%{transform:rotate(38deg) translateY(-16px)}70%{transform:rotate(-24deg) translateY(2px)}100%{transform:rotate(-8deg) translateY(0)}}</style>'+
-      '<div style="max-width:520px;margin:0 auto">'+
+      '<div style="max-width:min(98vw,640px);margin:0 auto">'+
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">🎲 لودو قمرزونا</h2>'+
       '<button id="ludoClose" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:9px 18px;font-weight:900">✕ إغلاق</button></div>'+
       '<p style="opacity:.9;margin:0 0 10px">العب ضد الكمبيوتر، أو اعمل غرفة وابعت الكود لصحابك تلعبوا مع بعض بجد.</p>'+
-      '<div style="background:rgba(255,255,255,.12);border-radius:16px;padding:12px;margin-bottom:12px;text-align:center">'+
+      '<button id="ludoPanelBtn" title="الغرفة والمايك" style="position:fixed;left:14px;top:70px;z-index:100003;width:58px;height:58px;border-radius:50%;border:3px solid #facc15;background:linear-gradient(145deg,#7c3aed,#312e81);color:#fff;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55);touch-action:none;cursor:grab">👥</button>'+'<div id="ludoPanel" style="display:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:100002;width:min(92vw,420px);background:rgba(30,27,75,.97);border:2px solid #facc15;border-radius:20px;padding:14px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)">'+
       '<input id="ludoRoomName" value="رواد لودو باي" maxlength="60" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:170px;margin:3px">'+
       '<button id="ludoCreate" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">👥 اعمل غرفة لصحابك</button>'+
       '<input id="ludoCode" placeholder="كود الغرفة" maxlength="8" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:120px;text-transform:uppercase">'+
@@ -9392,6 +9392,10 @@ document.addEventListener("click",function(e){
       overlay.querySelector("#ludoCreate").onclick=function(){api("/api/games/ludo/rooms","POST",{name:overlay.querySelector("#ludoRoomName").value}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش نعمل غرفة: "+e.message)})};
       overlay.querySelector("#ludoJoin").onclick=function(){var code=overlay.querySelector("#ludoCode").value.trim().toUpperCase();if(!code){alert("اكتب كود الغرفة");return}api("/api/games/ludo/rooms/join","POST",{code:code}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش ندخل: "+e.message)})};
       overlay.querySelector("#ludoMic").onclick=voiceToggle;
+      (function(){var pb=overlay.querySelector("#ludoPanelBtn"),pn=overlay.querySelector("#ludoPanel"),moved=false,sx,sy,ox,oy;
+      pb.addEventListener("pointerdown",function(e){moved=false;sx=e.clientX;sy=e.clientY;var r=pb.getBoundingClientRect();ox=r.left;oy=r.top;pb.setPointerCapture(e.pointerId)});
+      pb.addEventListener("pointermove",function(e){if(sx==null)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(moved){pb.style.left=Math.max(4,Math.min(innerWidth-62,ox+dx))+"px";pb.style.top=Math.max(4,Math.min(innerHeight-62,oy+dy))+"px"}});
+      pb.addEventListener("pointerup",function(){sx=null;if(!moved)pn.style.display=pn.style.display==="none"?"":"none"});})();
       overlay.querySelector("#ludoStart").onclick=function(){if(room&&room.players&&room.players.length<2){room=null;stopPoll();overlay.querySelector("#ludoRoomInfo").innerHTML="بتلعب لوحدك ضد الكمبيوتر 🤖";overlay.querySelector("#ludoStart").style.display="none";newGame();setDice(6);render();return}if(room)api("/api/games/ludo/rooms/"+room.code+"/start","POST",{}).then(applyRoom).catch(function(e){alert(e.message)})};
       diceBtn.onclick=function(){if(room){diceBtn.disabled=true;api("/api/games/ludo/rooms/"+room.code+"/roll","POST",{}).then(applyRoom).catch(function(e){alert(e.message);render()})}else roll()};
       overlay.querySelector("#ludoAgain").onclick=function(){room=null;stopPoll();overlay.querySelector("#ludoRoomInfo").innerHTML="";overlay.querySelector("#ludoStart").style.display="none";newGame();setDice(6);render();};
