@@ -57,7 +57,7 @@ function ensureReady(){
   return initPromise;
 }
 function exchangeAccessToken(accessToken){
-  if(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)){
+  if(/qamarzuna-test-app|qamarzuna5009|qamarzuna5919|qamarzuna-prod-app/.test(location.hostname)){
     return fetch((/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev")+"/api/auth/pi",{
       method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({accessToken:accessToken})
@@ -9050,7 +9050,18 @@ onReadyForServerCompletion:function(id,txid){api("/api/payments/complete",{payme
 onCancel:function(){b.disabled=false;b.textContent="تجربة دفع Testnet — 0.01"},
 onError:function(e){b.disabled=false;b.textContent="تجربة دفع Testnet — 0.01";alert("خطأ في الدفع التجريبي: "+(e&&e.message||e))}
 })}).catch(function(e){b.disabled=false;b.textContent="تجربة دفع Testnet — 0.01";alert("تعذر بدء الدفع: "+(e&&e.message||e))})};
-document.body.appendChild(b)})();
+document.body.appendChild(b);
+var a=document.createElement("button");a.textContent="دفعة A2U تجريبية — 0.01";
+a.style.cssText="position:fixed;left:12px;bottom:150px;z-index:9999;padding:12px 16px;border:0;border-radius:999px;background:#0f766e;color:#fff;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25)";
+a.onclick=function(){var u=prompt("اسم مستخدم Pi للمستلم (فاضي = أنا)","")||"";
+a.disabled=true;a.textContent="جارٍ إرسال الدفعة...";
+window.QamarzunaPi.signIn().then(function(){
+return fetch("https://qamarzuna-api-test.abdoabdoh87.workers.dev/api/admin/payments/a2u-test",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.QamarzunaPi.apiToken()},body:JSON.stringify(u?{pi_username:u}:{})});
+}).then(function(r){return r.json()}).then(function(d){
+a.disabled=false;a.textContent="دفعة A2U تجريبية — 0.01";
+alert(d.ok?("تمت الدفعة ✅ txid: "+d.txid):("فشلت: "+(d.error?d.error.message:JSON.stringify(d))));
+}).catch(function(e){a.disabled=false;a.textContent="دفعة A2U تجريبية — 0.01";alert("خطأ: "+e.message)})};
+document.body.appendChild(a)})();
 </script>
 <script>
 document.addEventListener("click",function(e){
