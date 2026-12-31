@@ -6633,7 +6633,7 @@ function render(st){
     }else if(/^APP_STUDIO_AUTH/.test(st.error.message||"")){
       setStatus("Pi أكّد هويتك، بس خادم App Studio ما ردّش دلوقتي. اضغط الزر وحاول تاني بعد شوية.");
     }else{
-      setStatus("ما قدرناش نكمل تسجيل الدخول بـ Pi. اضغط الزر وحاول تاني من داخل Pi Browser.");
+      setStatus("ما قدرناش نكمل تسجيل الدخول بـ Pi ("+(st.error.message||st.error)+"). اضغط الزر وحاول تاني من داخل Pi Browser.");
     }
     return;
   }
