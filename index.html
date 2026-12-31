@@ -2982,25 +2982,6 @@ document.addEventListener("click",function(e){
 
   <section class="session" id="dominoSession" aria-label="جلسة الدومينو"></section>
 
-  <div class="game-board" id="dominoBoard">
-    <div class="game-top">
-      <h3>دومينو — أنت ضد الكمبيوتر</h3>
-      <span class="score-pill" id="domScore">نقاطك ٠ — الكمبيوتر ٠</span>
-    </div>
-    <p style="font-size:13.5px;opacity:.85;margin-top:10px">قطع الكمبيوتر:</p>
-    <div class="opp-hand" id="oppHand"></div>
-    <div class="ends"><span>الطرف اليمين: <b id="endR">—</b></span><span>الطرف الشمال: <b id="endL">—</b></span></div>
-    <div class="chain" id="chain"><p class="hint">لسه مفيش قطع على الطاولة. اختر أي قطعة من قطعك عشان تبدأ.</p></div>
-    <p style="font-size:13.5px;opacity:.85">قطعك — القطعة المضاءة بالأصفر تقدر تلعبها:</p>
-    <div class="hand" id="myHand"></div>
-    <p class="game-status" id="domStatus" aria-live="polite"></p>
-    <div class="game-controls">
-      <button class="btn btn-amber btn-sm" id="drawBtn">اسحب قطعة من الأرض</button>
-      <button class="btn btn-ghost btn-sm" id="passBtn" hidden>عدّي الدور</button>
-      <button class="btn btn-ghost btn-sm" id="newGameBtn">جولة جديدة</button>
-      <button class="btn btn-ghost btn-sm" id="dominoChatBtn"><svg><use href="#i-chat"/></svg> شات جلسة الدومينو</button>
-    </div>
-  </div>
 
   <section class="icon-dock" aria-label="ألعاب تانية جاية بعدين">
     <h3 class="icon-dock-title">ألعاب تانية جاية بعدين — بعد الدومينو واللودو والجاكارو</h3>
@@ -4626,153 +4607,6 @@ $("#creatorGrid").addEventListener("click",function(e){
 });
 renderCreators();
 
-/* ---------- Domino game ---------- */
-var PIPMAP={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-function pips(n){
-  var cells="";
-  for(var i=0;i<9;i++)cells+='<span class="pip'+(PIPMAP[n].indexOf(i)>-1?" on":"")+'"></span>';
-  return '<span class="pips" aria-hidden="true">'+cells+"</span>";
-}
-function tileHTML(t){
-  return '<span class="half">'+pips(t[0])+'</span><span class="half">'+pips(t[1])+"</span>";
-}
-var dom={hand:[],cpu:[],bone:[],chain:[],turn:"me",over:false,passes:0,scoreMe:0,scoreCpu:0};
-function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));
-  var t=a[i];a[i]=a[j];a[j]=t}return a}
-function ends(){
-  if(!dom.chain.length)return null;
-  return {right:dom.chain[0][0],left:dom.chain[dom.chain.length-1][1]};
-}
-function canPlay(t){
-  var e=ends();if(!e)return true;
-  return t[0]===e.right||t[1]===e.right||t[0]===e.left||t[1]===e.left;
-}
-function anyPlayable(hand){return hand.some(canPlay)}
-function pipSum(hand){return hand.reduce(function(s,t){return s+t[0]+t[1]},0)}
-function newRound(){
-  var deck=[];
-  for(var a=0;a<=6;a++)for(var b=a;b<=6;b++)deck.push([a,b]);
-  shuffle(deck);
-  dom.hand=deck.slice(0,7);dom.cpu=deck.slice(7,14);dom.bone=deck.slice(14);
-  dom.chain=[];dom.turn="me";dom.over=false;dom.passes=0;
-  setStatus("جولة جديدة! اختر قطعة من قطعك عشان تبدأ.");
-  renderDomino();
-}
-function setStatus(s){$("#domStatus").textContent=s}
-function renderDomino(){
-  $("#domScore").textContent="نقاطك "+ar(dom.scoreMe)+" — الكمبيوتر "+ar(dom.scoreCpu);
-  $("#oppHand").innerHTML=dom.cpu.map(function(){return '<span class="tile-back">L</span>'}).join("")+
-    '<span style="font-size:13px;opacity:.85;margin-inline-start:8px">الأرض فيها '+ar(dom.bone.length)+" قطعة</span>";
-  var e=ends();
-  $("#endR").textContent=e?ar(e.right):"—";
-  $("#endL").textContent=e?ar(e.left):"—";
-  $("#chain").innerHTML=dom.chain.length?
-    dom.chain.map(function(t){return '<span class="domino" role="img" aria-label="قطعة '+ar(t[0])+" و"+ar(t[1])+'">'+tileHTML(t)+"</span>"}).join(""):
-    '<p class="hint">لسه مفيش قطع على الطاولة. اختر أي قطعة من قطعك عشان تبدأ.</p>';
-  $("#myHand").innerHTML=dom.hand.map(function(t,i){
-    var ok=!dom.over&&dom.turn==="me"&&canPlay(t);
-    return '<button class="domino'+(ok?" playable":"")+'" data-tile="'+i+'" '+(ok?"":"disabled")+
-      ' aria-label="قطعة '+ar(t[0])+" و"+ar(t[1])+(ok?"، تقدر تلعبها":"")+'">'+tileHTML(t)+"</button>";
-  }).join("");
-  var stuck=!dom.over&&dom.turn==="me"&&!anyPlayable(dom.hand);
-  $("#drawBtn").hidden=dom.over||dom.turn!=="me"||dom.bone.length===0;
-  $("#passBtn").hidden=!(stuck&&dom.bone.length===0);
-}
-function placeTile(hand,idx,side){
-  var t=hand.splice(idx,1)[0],e=ends();
-  if(!e){dom.chain.push([t[0],t[1]]);return}
-  if(side==="right"){
-    dom.chain.unshift(t[1]===e.right?[t[0],t[1]]:[t[1],t[0]]);
-  }else{
-    dom.chain.push(t[0]===e.left?[t[0],t[1]]:[t[1],t[0]]);
-  }
-}
-function sidesFor(t){
-  var e=ends();if(!e)return["left"];
-  var s=[];
-  if(t[0]===e.right||t[1]===e.right)s.push("right");
-  if(t[0]===e.left||t[1]===e.left)s.push("left");
-  return s;
-}
-function endRound(winner,msg){
-  dom.over=true;
-  var pts=0;
-  if(winner==="me")pts=pipSum(dom.cpu);
-  else if(winner==="cpu")pts=pipSum(dom.hand);
-  else pts=Math.abs(pipSum(dom.hand)-pipSum(dom.cpu));
-  if(winner==="me")dom.scoreMe+=pts;
-  else if(winner==="cpu")dom.scoreCpu+=pts;
-  else if(pipSum(dom.hand)<pipSum(dom.cpu)){dom.scoreMe+=pts;winner="me"}
-  else if(pipSum(dom.cpu)<pipSum(dom.hand)){dom.scoreCpu+=pts;winner="cpu"}
-  setStatus(msg+(pts?" (+"+ar(pts)+" نقطة)":"")+" اضغط «جولة جديدة» عشان تكمل.");
-  renderDomino();
-}
-function afterMove(who){
-  dom.passes=0;
-  if(who==="me"&&dom.hand.length===0)return endRound("me","مبروك! خلّصت قطعك وكسبت الجولة 🎉");
-  if(who==="cpu"&&dom.cpu.length===0)return endRound("cpu","الكمبيوتر خلّص قطعه وكسب الجولة. الجولة الجاية ليك!");
-  if(who==="me"){dom.turn="cpu";renderDomino();setTimeout(cpuTurn,750)}
-  else{dom.turn="me";renderDomino();
-    setStatus(anyPlayable(dom.hand)?"دورك! اختر قطعة مضاءة بالأصفر.":
-      (dom.bone.length?"مفيش قطعة تنفع من اللي معاك. اسحب من الأرض.":"مفيش قطعة تنفع والأرض فاضية. عدّي الدور."));}
-}
-function cpuTurn(){
-  if(dom.over)return;
-  var guard=0;
-  while(!anyPlayable(dom.cpu)&&dom.bone.length&&guard<20){
-    dom.cpu.push(dom.bone.pop());guard++;
-  }
-  if(!anyPlayable(dom.cpu)){
-    dom.passes++;
-    if(dom.passes>=2)return endRound("blocked","الطاولة اتقفلت! بنحسب النقط اللي فاضلة في الإيد.");
-    dom.turn="me";renderDomino();
-    setStatus("الكمبيوتر معندوش قطعة تنفع وعدّى دوره. دورك!");
-    return;
-  }
-  var best=-1,bestSum=-1;
-  dom.cpu.forEach(function(t,i){
-    if(canPlay(t)&&t[0]+t[1]>bestSum){bestSum=t[0]+t[1];best=i}
-  });
-  var t=dom.cpu[best],sides=sidesFor(t);
-  placeTile(dom.cpu,best,sides[0]);
-  setStatus("الكمبيوتر لعب قطعة "+ar(t[0])+" و"+ar(t[1])+".");
-  afterMove("cpu");
-}
-$("#myHand").addEventListener("click",function(e){
-  var b=e.target.closest("[data-tile]");
-  if(!b||dom.turn!=="me"||dom.over)return;
-  var idx=Number(b.getAttribute("data-tile")),t=dom.hand[idx],sides=sidesFor(t);
-  if(sides.length===2&&ends().right!==ends().left){
-    openModal("تلعب القطعة فين؟",
-      '<p class="sub">القطعة '+ar(t[0])+" و"+ar(t[1])+" تنفع على الطرفين. اختر الطرف اللي يعجبك:</p>"+
-      '<div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">'+
-      '<button class="btn btn-primary" id="sideR">الطرف اليمين ('+ar(ends().right)+')</button>'+
-      '<button class="btn btn-amber" id="sideL">الطرف الشمال ('+ar(ends().left)+')</button></div>');
-    $("#sideR").addEventListener("click",function(){closeModal();placeTile(dom.hand,idx,"right");afterMove("me")});
-    $("#sideL").addEventListener("click",function(){closeModal();placeTile(dom.hand,idx,"left");afterMove("me")});
-    return;
-  }
-  placeTile(dom.hand,idx,sides[0]);
-  afterMove("me");
-});
-$("#drawBtn").addEventListener("click",function(){
-  if(dom.turn!=="me"||dom.over)return;
-  if(anyPlayable(dom.hand)){toast("عندك قطعة تقدر تلعبها، العبها الأول");return}
-  if(!dom.bone.length){toast("الأرض فاضية");return}
-  dom.hand.push(dom.bone.pop());
-  renderDomino();
-  setStatus(anyPlayable(dom.hand)?"سحبت قطعة تنفع! العبها دلوقتي.":
-    (dom.bone.length?"لسه مفيش قطعة تنفع. اسحب تاني.":"الأرض خلصت ومفيش قطعة تنفع. عدّي الدور."));
-});
-$("#passBtn").addEventListener("click",function(){
-  if(dom.turn!=="me"||dom.over)return;
-  dom.passes++;
-  if(dom.passes>=2)return endRound("blocked","الطاولة اتقفلت! بنحسب النقط اللي فاضلة في الإيد.");
-  dom.turn="cpu";renderDomino();setStatus("عدّيت الدور. الكمبيوتر بيفكر…");
-  setTimeout(cpuTurn,750);
-});
-$("#newGameBtn").addEventListener("click",newRound);
-newRound();
 
 
 
@@ -5023,7 +4857,7 @@ document.addEventListener("click",function(e){
     if(key==="domino"){
       sessions.domino.msgs.push({who:"أنت (المضيف)",text:"يلا نبدأ جولة دومينو جديدة!"});
       renderDominoSession();newRound();
-      $("#dominoBoard").scrollIntoView({behavior:"smooth",block:"start"});
+      $("#dominoSession").scrollIntoView({behavior:"smooth",block:"start"});
       toast("بدأت جولة الدومينو كمضيف");
     }else startLobbyGame();
   }
@@ -5189,14 +5023,6 @@ function selectLobby(game,scroll){
 }
 $$("[data-lobby-game]").forEach(function(b){
   b.addEventListener("click",function(){selectLobby(b.getAttribute("data-lobby-game"),true)});
-});
-$("#dominoChatBtn").addEventListener("click",function(){
-  $("#dominoSession").scrollIntoView({behavior:"smooth",block:"start"});
-});
-$("#playDominoBtn").addEventListener("click",function(){
-  $$(".game-card").forEach(function(c){c.classList.remove("selected")});
-  $("#card-domino").classList.add("selected");
-  $("#dominoBoard").scrollIntoView({behavior:"smooth",block:"start"});
 });
 $("#gameLobby").addEventListener("click",function(e){
   var b=e.target.closest("[data-lobby]");if(!b)return;
@@ -9594,7 +9420,7 @@ document.addEventListener("click",function(e){
     art.setAttribute("role","button");
     art.onclick=function(){var b=findBtn(card);if(b)b.click();};
   }
-  wire("card-domino",function(){return document.getElementById("playDominoBtn");});
+  wire("card-domino",function(){var el=document.getElementById("dominoSession");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return null;});
   wire("card-ludo",function(card){
     var btns=card.querySelectorAll("button");
     for(var i=0;i<btns.length;i++)if(btns[i].textContent.indexOf("العب لودو")>=0)return btns[i];
