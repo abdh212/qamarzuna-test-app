@@ -9161,5 +9161,212 @@ document.addEventListener("click",function(e){
   },true);
 })();
 </script>
+<script>
+(function(){
+  var PATH=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
+  var HOME=[[[7,1],[7,2],[7,3],[7,4],[7,5]],[[1,7],[2,7],[3,7],[4,7],[5,7]],[[7,13],[7,12],[7,11],[7,10],[7,9]],[[13,7],[12,7],[11,7],[10,7],[9,7]]];
+  var BASE=[[[1.5,1.5],[1.5,3.5],[3.5,1.5],[3.5,3.5]],[[1.5,10.5],[1.5,12.5],[3.5,10.5],[3.5,12.5]],[[10.5,10.5],[10.5,12.5],[12.5,10.5],[12.5,12.5]],[[10.5,1.5],[10.5,3.5],[12.5,1.5],[12.5,3.5]]];
+  var START=[0,13,26,39], SAFE={0:1,8:1,13:1,21:1,26:1,34:1,39:1,47:1};
+  var COLORS=["#e11d48","#16a34a","#eab308","#2563eb"];
+  var NAMES=["انت 🔴","الأخضر 🟢","الأصفر 🟡","الأزرق 🔵"];
+  var state,overlay,boardEl,msgEl,diceBtn,diceEl,room=null,pollTimer=null;
+  var API=(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
+  function api(path,method,body){return window.QamarzunaPi.signIn().then(function(){return fetch(API+path,{method:method||"GET",headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.QamarzunaPi.apiToken()},body:body?JSON.stringify(body):undefined})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error((d.error&&d.error.message)||("HTTP "+r.status));return d})})}
+  function playerName(c){if(room){var pl=room.players.filter(function(x){return x.color===c})[0];if(pl)return pl.username}return NAMES[c]}
+  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function newGame(){state={tokens:[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]],turn:0,dice:0,movable:[],over:false,busy:false};}
+  function coord(p,t){
+    var v=state.tokens[p][t];
+    if(v<0)return BASE[p][t];
+    if(v>=56)return [7,7];
+    if(v>=51)return HOME[p][v-51];
+    return PATH[(START[p]+v)%52];
+  }
+  function buildBoard(){
+    var cells="";
+    for(var r=0;r<15;r++)for(var c=0;c<15;c++){
+      var bg="#fff",border="1px solid #cbd5e1";
+      if(r<6&&c<6)bg="#fecdd3"; else if(r<6&&c>8)bg="#bbf7d0";
+      else if(r>8&&c>8)bg="#fef08a"; else if(r>8&&c<6)bg="#bfdbfe";
+      if(r>=6&&r<=8&&c>=6&&c<=8)bg=(r<7&&c<7)?"#fecdd3":(r<7)?"#bbf7d0":(c<7)?"#bfdbfe":"#fef08a";
+      var label="";
+      PATH.forEach(function(p,i){if(p[0]===r&&p[1]===c&&SAFE[i])label="★";});
+      HOME.forEach(function(h,p){h.forEach(function(x){if(x[0]===r&&x[1]===c)bg=COLORS[p];});});
+      START.forEach(function(s,p){if(PATH[s][0]===r&&PATH[s][1]===c)bg=COLORS[p];});
+      if((r===1||r===4||r===10||r===13)&&(c===1||c===4||c===10||c===13))bg="#fff";
+      cells+='<div style="background:'+bg+';border:'+border+';display:flex;align-items:center;justify-content:center;font-size:10px;color:#64748b">'+label+'</div>';
+    }
+    return cells;
+  }
+  function render(){
+    boardEl.querySelectorAll(".ludo-token").forEach(function(e){e.remove()});
+    var seen={};
+    for(var p=0;p<4;p++){if(room&&state.active&&state.active.indexOf(p)<0)continue;for(var t=0;t<4;t++){
+      var co=coord(p,t),key=co[0]+"-"+co[1];
+      var n=seen[key]=(seen[key]||0)+1;
+      var off=(n-1)*1.6;
+      var el=document.createElement("button");el.type="button";el.className="ludo-token";
+      var can=(room?state.turn===room.myColor:state.turn===0)&&state.movable.indexOf(t)>=0;
+      el.style.cssText="position:absolute;width:5.4%;height:5.4%;border-radius:50%;border:2px solid #fff;background:"+COLORS[p]+";box-shadow:0 2px 6px rgba(0,0,0,.4);transform:translate(-50%,-50%);left:calc("+((co[1]+0.5)/15*100)+"% + "+off+"px);top:calc("+((co[0]+0.5)/15*100)+"% + "+off+"px);z-index:"+(10+n)+";cursor:"+(can?"pointer":"default")+";"+(can?"outline:3px solid #111827;animation:ludoPulse .7s infinite alternate":"");
+      el.setAttribute("aria-label",NAMES[p]+" قطعة "+(t+1));
+      if(can)(function(tt,pp){el.onclick=function(){if(room){api("/api/games/ludo/rooms/"+room.code+"/move","POST",{token:tt}).then(applyRoom).catch(function(e){alert(e.message)})}else move(pp,tt)};})(t,p);
+      boardEl.appendChild(el);
+    }}
+    var done=state.tokens.map(function(a){return a.filter(function(v){return v>=56}).length});
+    if(room){
+      var mine=state.turn===room.myColor;
+      msgEl.innerHTML=(state.event?esc(state.event)+"<br>":"")+
+        (room.status==="waiting"?"مستنيين صحابك يدخلوا بالكود…":
+         room.status==="finished"?"خلصت اللعبة 🏆":
+         mine?(state.dice?"جبت "+state.dice+" — اضغط قطعة مضيئة":"دورك! اضغط النرد 🎲"):"دور "+esc(playerName(state.turn))+"…");
+      diceBtn.disabled=room.status!=="playing"||!mine||!!state.dice;
+      if(state.lastDice)diceEl.textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][state.lastDice-1];
+    }else{
+      msgEl.innerHTML=state.over?msgEl.innerHTML:
+        ("الدور: <b>"+NAMES[state.turn]+"</b> &nbsp;|&nbsp; وصل البيت: 🔴"+done[0]+" 🟢"+done[1]+" 🟡"+done[2]+" 🔵"+done[3]+
+         (state.turn===0?(state.dice?"<br>جبت "+state.dice+" — اضغط قطعة مضيئة":"<br>اضغط النرد 🎲"):"<br>استنى دوره…"));
+      diceBtn.disabled=state.over||state.busy||state.turn!==0||!!state.dice;
+    }
+    diceBtn.style.opacity=diceBtn.disabled?".45":"1";
+  }
+  function movable(p,d){
+    var out=[];
+    state.tokens[p].forEach(function(v,t){
+      if(v>=56)return;
+      if(v<0){if(d===6)out.push(t);}
+      else if(v+d<=56)out.push(t);
+    });
+    return out;
+  }
+  function roll(){
+    if(state.over||state.busy||state.dice)return;
+    state.dice=1+Math.floor(Math.random()*6);
+    diceEl.textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][state.dice-1];
+    state.movable=movable(state.turn,state.dice);
+    render();
+    if(!state.movable){
+      msgEl.innerHTML=NAMES[state.turn]+" جاب "+state.dice+" ومفيش حركة ممكنة.";
+      state.busy=true;
+      setTimeout(function(){state.busy=false;nextTurn(false);},900);
+    }else if(state.turn!==0){
+      state.busy=true;
+      setTimeout(function(){state.busy=false;botMove();},750);
+    }
+  }
+  function botMove(){
+    var p=state.turn,d=state.dice,best=state.movable[0],bestScore=-999;
+    state.movable.forEach(function(t){
+      var v=state.tokens[p][t],nv=v<0?0:v+d,score=nv;
+      if(v<0)score+=30;
+      if(nv===56)score+=50;
+      if(nv<=50){
+        var abs=(START[p]+nv)%52;
+        if(SAFE[abs])score+=15;
+        for(var q=0;q<4;q++)if(q!==p)state.tokens[q].forEach(function(w){
+          if(w>=0&&w<=50&&(START[q]+w)%52===abs&&!SAFE[abs])score+=60;});
+      }
+      if(score>bestScore){bestScore=score;best=t;}
+    });
+    move(p,best);
+  }
+  function move(p,t){
+    if(state.turn!==p||state.movable.indexOf(t)<0)return;
+    var d=state.dice,v=state.tokens[p][t];
+    var nv=v<0?0:v+d;
+    state.tokens[p][t]=nv;
+    var extra=(d===6||nv===56),captured=false;
+    if(nv<=50){
+      var abs=(START[p]+nv)%52;
+      if(!SAFE[abs])for(var q=0;q<4;q++)if(q!==p)for(var u=0;u<4;u++){
+        var w=state.tokens[q][u];
+        if(w>=0&&w<=50&&(START[q]+w)%52===abs){state.tokens[q][u]=-1;captured=true;}
+      }
+    }
+    if(captured)extra=true;
+    state.dice=0;state.movable=[];
+    if(state.tokens[p].every(function(x){return x>=56})){
+      state.over=true;render();
+      msgEl.innerHTML=p===0?"🏆 مبروك! كسبت اللودو!":"🏆 "+NAMES[p]+" كسب اللعبة. حظ أوفر!";
+      diceBtn.disabled=true;return;
+    }
+    render();
+    if(captured)msgEl.innerHTML=NAMES[p]+" أكل قطعة! 😄 وله دور تاني.";
+    else if(extra)msgEl.innerHTML=NAMES[p]+" له دور تاني.";
+    nextTurn(extra);
+  }
+  function nextTurn(extra){
+    if(state.over)return;
+    if(!extra)state.turn=(state.turn+1)%4;
+    state.dice=0;state.movable=[];
+    render();
+    if(state.turn!==0){state.busy=true;setTimeout(function(){state.busy=false;roll();},800);}
+  }
+  function applyRoom(d){
+    room=d;state=d.state;state.over=d.status==="finished";state.busy=false;
+    var info=overlay.querySelector("#ludoRoomInfo");
+    var dots=["🔴","🟢","🟡","🔵"];
+    info.innerHTML="<b style='font-size:19px'>"+esc((d.state&&d.state.name)||"رواد لودو باي")+"</b><br>كود الغرفة: <b style='font-size:22px;letter-spacing:2px'>"+esc(d.code)+"</b><br>"+
+      d.players.map(function(pl){return dots[pl.color]+" "+esc(pl.username)+(pl.color===d.myColor?" (انت)":"")}).join(" &nbsp; ")+
+      (d.status==="waiting"?(d.host?"<br>ابعت الكود لصحابك، ولما يدخلوا اضغط ابدأ.":"<br>مستني المضيف يبدأ…"):"");
+    overlay.querySelector("#ludoStart").style.display=(d.host&&d.status==="waiting")?"":"none";
+    render();
+  }
+  function startPoll(){
+    stopPoll();
+    pollTimer=setInterval(function(){
+      if(!room||overlay.style.display==="none")return;
+      api("/api/games/ludo/rooms/"+room.code).then(applyRoom).catch(function(){});
+    },2000);
+  }
+  function stopPoll(){if(pollTimer){clearInterval(pollTimer);pollTimer=null}}
+  function open(){
+    if(!overlay){
+      overlay=document.createElement("div");
+      overlay.style.cssText="position:fixed;inset:0;z-index:100001;background:linear-gradient(180deg,#1e1b4b,#312e81);overflow:auto;padding:14px;color:#fff";
+      overlay.innerHTML='<style>@keyframes ludoPulse{from{scale:1}to{scale:1.22}}</style>'+
+      '<div style="max-width:520px;margin:0 auto">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">🎲 لودو قمرزونا</h2>'+
+      '<button id="ludoClose" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:9px 18px;font-weight:900">✕ إغلاق</button></div>'+
+      '<p style="opacity:.9;margin:0 0 10px">العب ضد الكمبيوتر، أو اعمل غرفة وابعت الكود لصحابك تلعبوا مع بعض بجد.</p>'+
+      '<div style="background:rgba(255,255,255,.12);border-radius:16px;padding:12px;margin-bottom:12px;text-align:center">'+
+      '<input id="ludoRoomName" value="رواد لودو باي" maxlength="60" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:170px;margin:3px">'+
+      '<button id="ludoCreate" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">👥 اعمل غرفة لصحابك</button>'+
+      '<input id="ludoCode" placeholder="كود الغرفة" maxlength="8" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:120px;text-transform:uppercase">'+
+      '<button id="ludoJoin" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">ادخل الغرفة</button>'+
+      '<div id="ludoRoomInfo" style="margin-top:8px;line-height:1.7"></div>'+
+      '<button id="ludoStart" style="display:none;background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 28px;font-weight:900;margin-top:8px">▶ ابدأ اللعبة</button>'+
+      '</div>'+
+      '<div id="ludoBoard" style="position:relative;width:100%;aspect-ratio:1;background:#fff;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr)">'+buildBoard()+'</div>'+
+      '<div id="ludoMsg" style="text-align:center;font-size:16px;margin:14px 0;min-height:48px"></div>'+
+      '<div style="display:flex;gap:12px;justify-content:center;align-items:center">'+
+      '<span id="ludoDice" style="font-size:54px;line-height:1">⚅</span>'+
+      '<button id="ludoRoll" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:14px 30px;font-size:18px;font-weight:900">ارمِ النرد 🎲</button>'+
+      '<button id="ludoAgain" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:14px 22px;font-weight:900">لعبة جديدة</button>'+
+      '</div></div>';
+      document.body.appendChild(overlay);
+      boardEl=overlay.querySelector("#ludoBoard");
+      msgEl=overlay.querySelector("#ludoMsg");
+      diceBtn=overlay.querySelector("#ludoRoll");
+      diceEl=overlay.querySelector("#ludoDice");
+      overlay.querySelector("#ludoClose").onclick=function(){overlay.style.display="none";stopPoll();};
+      overlay.querySelector("#ludoCreate").onclick=function(){api("/api/games/ludo/rooms","POST",{name:overlay.querySelector("#ludoRoomName").value}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش نعمل غرفة: "+e.message)})};
+      overlay.querySelector("#ludoJoin").onclick=function(){var code=overlay.querySelector("#ludoCode").value.trim().toUpperCase();if(!code){alert("اكتب كود الغرفة");return}api("/api/games/ludo/rooms/join","POST",{code:code}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش ندخل: "+e.message)})};
+      overlay.querySelector("#ludoStart").onclick=function(){if(room)api("/api/games/ludo/rooms/"+room.code+"/start","POST",{}).then(applyRoom).catch(function(e){alert(e.message)})};
+      diceBtn.onclick=function(){if(room){diceBtn.disabled=true;api("/api/games/ludo/rooms/"+room.code+"/roll","POST",{}).then(applyRoom).catch(function(e){alert(e.message);render()})}else roll()};
+      overlay.querySelector("#ludoAgain").onclick=function(){room=null;stopPoll();overlay.querySelector("#ludoRoomInfo").innerHTML="";overlay.querySelector("#ludoStart").style.display="none";newGame();diceEl.textContent="⚅";render();};
+    }
+    overlay.style.display="";
+    if(!room){newGame();diceEl.textContent="⚅";render();}else{startPoll();render();}
+  }
+  var card=document.querySelector("#card-ludo .game-body");
+  if(card){
+    var b=document.createElement("button");
+    b.className="btn btn-primary";b.type="button";b.textContent="العب لودو دلوقتي 🎲";
+    b.style.marginInlineEnd="8px";
+    b.onclick=open;
+    card.insertBefore(b,card.querySelector("[data-lobby-game]"));
+  }
+})();
+</script>
 </body>
 </html>
