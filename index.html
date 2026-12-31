@@ -9041,7 +9041,7 @@ document.addEventListener("input",function(e){
 <script>
 (function(){if(!/qamarzuna-test-app|qamarzuna5009/.test(location.hostname))return;
 var b=document.createElement("button");b.textContent="تجربة دفع Testnet — 0.01";
-b.style.cssText="position:fixed;left:12px;bottom:96px;z-index:9999;padding:12px 16px;border:0;border-radius:999px;background:#6d28a8;color:#fff;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25)";
+b.style.cssText="padding:12px 16px;border:0;border-radius:999px;background:#6d28a8;color:#fff;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25)";
 b.onclick=function(){b.disabled=true;b.textContent="جارٍ فتح الدفع التجريبي...";
 function api(path,body){return fetch((/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev")+path,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.QamarzunaPi.apiToken()},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error(path+" "+r.status);return r.json()})}
 window.QamarzunaPi.signIn().then(function(){return window.Pi.createPayment({amount:0.01,memo:"Qamarzuna Testnet payment test",metadata:{purpose:"qamarzuna_test_payment"}},{
@@ -9052,7 +9052,7 @@ onError:function(e){b.disabled=false;b.textContent="تجربة دفع Testnet �
 })}).catch(function(e){b.disabled=false;b.textContent="تجربة دفع Testnet — 0.01";alert("تعذر بدء الدفع: "+(e&&e.message||e))})};
 document.body.appendChild(b);
 var a=document.createElement("button");a.textContent="دفعة A2U تجريبية — 0.01";
-a.style.cssText="position:fixed;left:12px;bottom:150px;z-index:9999;padding:12px 16px;border:0;border-radius:999px;background:#0f766e;color:#fff;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25)";
+a.style.cssText="padding:12px 16px;border:0;border-radius:999px;background:#0f766e;color:#fff;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25)";
 a.onclick=function(){var u=prompt("اسم مستخدم Pi للمستلم (فاضي = أنا)","")||"";
 a.disabled=true;a.textContent="جارٍ إرسال الدفعة...";
 window.QamarzunaPi.signIn().then(function(){
@@ -9063,7 +9063,7 @@ if(d.ok){var o=document.createElement("div");o.style.cssText="position:fixed;ins
 }).catch(function(e){a.disabled=false;a.textContent="دفعة A2U تجريبية — 0.01";alert("خطأ: "+e.message)})};
 document.body.appendChild(a);
 var st=document.createElement("button");st.textContent="👥 عدد المستخدمين";
-st.style.cssText="position:fixed;left:12px;bottom:206px;z-index:9999;padding:12px 16px;border:0;border-radius:999px;background:#6d28d9;color:#fff;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25)";
+st.style.cssText="padding:12px 16px;border:0;border-radius:999px;background:#6d28d9;color:#fff;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25)";
 st.onclick=function(){st.disabled=true;st.textContent="جارٍ العد...";
 window.QamarzunaPi.signIn().then(function(){
 return fetch("https://qamarzuna-api-test.abdoabdoh87.workers.dev/api/admin/stats",{headers:{Authorization:"Bearer "+window.QamarzunaPi.apiToken()}});
@@ -9074,7 +9074,13 @@ var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-in
 o.innerHTML='<div style="background:linear-gradient(160deg,#3b1470,#6d28d9);color:#fff;border-radius:24px;padding:26px 22px;max-width:340px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45)"><div style="font-size:44px;font-weight:900">'+d.users+'</div><div style="font-size:17px;font-weight:800;margin-bottom:12px">مستخدم مسجل</div><div style="font-size:14px;opacity:.92;margin-bottom:6px">الإعلانات: '+d.listings+' (معتمد '+d.approved+' • مستني '+d.pending+')</div><div style="direction:ltr;font-size:12px;opacity:.8;word-break:break-word;max-height:110px;overflow:auto;margin-bottom:16px">'+d.usernames.join(" • ")+'</div><button id="stOk" style="background:#fff;color:#3b1470;border:0;border-radius:999px;padding:12px 38px;font-size:16px;font-weight:900">تمام</button></div>';
 document.body.appendChild(o);o.querySelector("#stOk").onclick=function(){o.remove()};o.onclick=function(e){if(e.target===o)o.remove()};
 }).catch(function(e){st.disabled=false;st.textContent="👥 عدد المستخدمين";alert("خطأ: "+e.message)})};
-document.body.appendChild(st)})();
+var panel=document.createElement("div");
+panel.style.cssText="position:fixed;left:12px;bottom:104px;z-index:9999;display:none;flex-direction:column;gap:8px;align-items:flex-start";
+panel.appendChild(st);panel.appendChild(a);panel.appendChild(b);
+var tg=document.createElement("button");tg.textContent="🧪 أدوات";
+tg.style.cssText="position:fixed;left:12px;bottom:104px;z-index:10000;padding:10px 16px;border:0;border-radius:999px;background:#111827;color:#fff;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.35)";
+tg.onclick=function(){var open=panel.style.display!=="flex";panel.style.display=open?"flex":"none";tg.textContent=open?"✕ إغلاق":"🧪 أدوات";tg.style.bottom=open?"292px":"104px"};
+document.body.appendChild(panel);document.body.appendChild(tg)})();
 </script>
 <script>
 document.addEventListener("click",function(e){
