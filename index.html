@@ -8906,18 +8906,18 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
     document.querySelectorAll(".react-row").forEach(function(row){
       if(row.dataset.picker)return;row.dataset.picker="1";
       var card=row.closest(".ad-card");
-      var likeBtn=[].find.call(row.children,function(b){return b.textContent.indexOf("لايك")>=0});
+      var likeBtn=[].find.call(row.children,function(b){return b.textContent.indexOf("لايك")>=0||b.textContent.indexOf("حب")>=0});var savedChoice=localStorage.getItem("qamarReactChoice-"+card.textContent.slice(0,40));if(likeBtn&&savedChoice)likeBtn.textContent=savedChoice;
       if(!likeBtn)return;
       likeBtn.addEventListener("click",function(e){
         e.stopImmediatePropagation();e.preventDefault();
         var old=card.querySelector(".react-picker");if(old){old.remove();return}
         var picker=document.createElement("div");picker.className="react-picker";
         picker.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding:10px;background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18)";
-        [["👍","أعجبني"],["❤️","قلب"],["😂","ضحك"],["😮","دهشة"],["😢","حزين"],["😡","غضب"],["👎","لم يعجبني"]].forEach(function(x){
+        [["👍","أعجبني"],["❤️","حب"],["😂","ضحك"],["😮","دهشة"],["😢","حزين"],["😡","غضب"],["👎","لم يعجبني"]].forEach(function(x){
           var b=document.createElement("button");b.type="button";b.textContent=x[0];b.title=x[1];
           b.style.cssText="border:0;background:#f1f5f9;border-radius:50%;width:44px;height:44px;font-size:24px;cursor:pointer";
           b.addEventListener("click",function(){
-            likeBtn.textContent=x[0]+" "+x[1];
+            likeBtn.textContent=x[0]+" "+x[1];localStorage.setItem("qamarReactChoice-"+card.textContent.slice(0,40),x[0]+" "+x[1]);
             likeBtn.classList.add("on","react-pop");
             picker.remove();
           });
