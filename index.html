@@ -8946,7 +8946,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
   function clean(){
     document.querySelectorAll(".react-row").forEach(function(row){
       row.querySelectorAll("button").forEach(function(b){
-        if(b.textContent.indexOf("قلب")>=0)b.remove();
+        if(b.textContent.trim()==="❤️ قلب")b.remove();
       });
     });
   }
