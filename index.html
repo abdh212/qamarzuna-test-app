@@ -91,7 +91,7 @@ function signIn(){
   if(authPromise)return authPromise;
   lastError=null;
   authPromise=ensureReady().then(function(){
-    return window.Pi.authenticate(["username","payments"],onIncompletePaymentFound);
+    return window.Pi.authenticate(["username","payments","wallet_address"],onIncompletePaymentFound);
   }).then(function(authResult){
     var accessToken=authResult&&authResult.accessToken;
     if(!accessToken)throw new Error("PI_ACCESS_TOKEN_MISSING");
