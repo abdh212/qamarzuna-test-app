@@ -2636,8 +2636,10 @@ document.addEventListener("click",function(e){
       <div class="form-grid">
         <div class="field"><label for="realAdCategory">التصنيف</label>
           <select id="realAdCategory" required>
-            <option value="electronics">إلكترونيات</option><option value="home">البيت</option>
-            <option value="clothes">ملابس</option><option value="food">أكل وحلويات</option>
+            <option value="food">أغذية</option><option value="clothes">ملابس</option>
+            <option value="electronics">إلكترونيات</option><option value="home">منزل</option>
+            <option value="beauty">جمال</option><option value="kids">أطفال</option>
+            <option value="sports">رياضة</option><option value="care">عناية</option>
             <option value="services">خدمات</option><option value="other">أخرى</option>
           </select></div>
         <div class="field"><label for="realAdCity">المدينة</label>
@@ -9111,6 +9113,52 @@ document.addEventListener("click",function(e){
  }
  b.addEventListener("touchend",open,{capture:true});
  b.addEventListener("click",open,true);
+})();
+</script>
+<script>
+(function(){
+  var API=(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
+  var map={"أغذية":"food","ملابس":"clothes","إلكترونيات":"electronics","منزل":"home","جمال":"beauty","أطفال":"kids","رياضة":"sports","عناية":"care"};
+  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  document.addEventListener("click",function(e){
+    var tile=e.target.closest(".mall2-cat");if(!tile)return;
+    var name=tile.textContent.replace(/[^\u0600-\u06FF ]/g,"").trim();
+    var cat=map[name];if(!cat)return;
+    e.preventDefault();e.stopPropagation();
+    var panel=document.getElementById("realListingsPanel");
+    var grid=document.getElementById("realListingsGrid");
+    var status=document.getElementById("realListingsStatus");
+    if(!panel||!grid||!status)return;
+    ["realListingsPanel","realAdPanel","myAdsPanel","messagesPanel","adminPanel"].forEach(function(id){
+      var el=document.getElementById(id);if(el)el.style.display=(id==="realListingsPanel")?"":"none";});
+    status.textContent="جارٍ تحميل إعلانات فئة "+name+"…";grid.innerHTML="";
+    panel.scrollIntoView({behavior:"smooth"});
+    fetch(API+"/api/listings?limit=50&category="+cat,{headers:{"Accept":"application/json"}})
+      .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+      .then(function(data){
+        var items=Array.isArray(data.listings)?data.listings:[];
+        if(!items.length){
+          status.innerHTML="لسه مفيش إعلانات حقيقية في فئة <b>"+esc(name)+"</b>. ";
+          var b=document.createElement("button");b.type="button";b.className="btn btn-primary";
+          b.textContent="انشر أول إعلان في "+name;
+          b.onclick=function(){
+            var pub=document.getElementById("realAdPanel");
+            ["realListingsPanel","realAdPanel","myAdsPanel","messagesPanel","adminPanel"].forEach(function(id){
+              var el=document.getElementById(id);if(el)el.style.display=(id==="realAdPanel")?"":"none";});
+            var sel=document.getElementById("realAdCategory");if(sel)sel.value=cat;
+            if(pub)pub.scrollIntoView({behavior:"smooth"});
+          };
+          status.appendChild(b);return;
+        }
+        status.textContent="إعلانات فئة "+name+" ("+items.length+"):";
+        grid.innerHTML=items.map(function(a){
+          var price=a.price_pi==null?"السعر عند التواصل":esc(a.price_pi)+" Pi";
+          var img=a.image_url?'<img src="'+esc(a.image_url)+'" alt="" style="width:100%;height:170px;object-fit:cover;border-radius:14px;margin-bottom:10px">':"";
+          return '<article class="ad-card"><div class="ad-body">'+img+'<span class="tag">'+esc(name)+'</span><h4>'+esc(a.title)+'</h4><p>'+esc(a.description||"")+'</p><p><b>'+price+'</b>'+(a.city?' · '+esc(a.city):"")+'</p><button class="btn btn-primary" type="button" data-contact="'+esc(a.id)+'" style="width:100%;margin-top:10px">تواصل مع صاحب الإعلان</button></div></article>';
+        }).join("");
+      })
+      .catch(function(){status.textContent="تعذر تحميل إعلانات فئة "+name+" دلوقتي. جرّب تاني بعد شوية."});
+  },true);
 })();
 </script>
 </body>
