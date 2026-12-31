@@ -9583,5 +9583,25 @@ document.addEventListener("click",function(e){
   }
 })();
 </script>
+<script>
+(function(){
+  var style=document.createElement("style");
+  style.textContent=".game-card .game-body{display:none!important}.game-card .game-badge{display:none!important}.game-card .game-art{height:215px!important;cursor:pointer;border-radius:18px}.game-card{padding:0!important;overflow:hidden}.game-card:active{transform:scale(.98)}";
+  document.head.appendChild(style);
+  function wire(cardId,findBtn){
+    var card=document.getElementById(cardId);if(!card)return;
+    var art=card.querySelector(".game-art");if(!art)return;
+    art.setAttribute("role","button");
+    art.onclick=function(){var b=findBtn(card);if(b)b.click();};
+  }
+  wire("card-domino",function(){return document.getElementById("playDominoBtn");});
+  wire("card-ludo",function(card){
+    var btns=card.querySelectorAll("button");
+    for(var i=0;i<btns.length;i++)if(btns[i].textContent.indexOf("العب لودو")>=0)return btns[i];
+    return btns[0];
+  });
+  wire("card-jackaro",function(card){return card.querySelector("[data-lobby-game]")||card.querySelector("button");});
+})();
+</script>
 </body>
 </html>
