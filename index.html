@@ -57,6 +57,14 @@ function ensureReady(){
   return initPromise;
 }
 function exchangeAccessToken(accessToken){
+  if(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)){
+    return fetch("https://qamarzuna-api-test.abdoabdoh87.workers.dev/api/auth/pi",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({accessToken:accessToken})
+    }).then(function(r){if(!r.ok)throw new Error("QAMARZUNA_API_AUTH_FAILED_"+r.status);return r.json()})
+    .then(function(api){apiToken=api.token;apiUser=api.user;sessionToken=api.token;
+      verifiedUser={uid:api.user.id,username:api.user.pi_username};return verifiedUser});
+  }
   return fetch(LOGIN_URL,{
     method:"POST",
     headers:{"Content-Type":"application/json"},
