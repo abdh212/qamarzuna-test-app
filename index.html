@@ -2508,7 +2508,7 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
     <button class="icon-btn" id="searchBtn" aria-label="بحث في قمرزونا">
       <svg><use href="#i-search"/></svg>
     </button>
-    <button class="icon-btn" id="accountBtn" aria-label="حسابي والاشتراك">
+    <button class="icon-btn" id="accountBtn" type="button" aria-label="حسابي والاشتراك" onclick="var p=document.getElementById('accountPanel');if(p){p.style.display='grid';var u=window.QamarzunaPi&&window.QamarzunaPi.apiUser?window.QamarzunaPi.apiUser():null;document.getElementById('accountStatus').textContent=u?('مسجل دخولك بـPi باسم '+u.pi_username+' ✅'):'مش مسجل دخولك بـPi دلوقتي.'}">
       <svg><use href="#i-users"/></svg>
     </button>
     <button class="icon-btn" id="cartBtn" aria-label="سلة التسوق">
