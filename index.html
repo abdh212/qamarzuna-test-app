@@ -2508,7 +2508,7 @@ html[data-theme="dark"] .dex-sec-btn{background:#7B3FC4}
     <button class="icon-btn" id="searchBtn" aria-label="بحث في قمرزونا">
       <svg><use href="#i-search"/></svg>
     </button>
-    <button class="icon-btn" id="accountBtn" type="button" aria-label="حسابي والاشتراك" onclick="var p=document.getElementById('accountPanel');if(p){p.style.display='grid';var u=window.QamarzunaPi&&window.QamarzunaPi.apiUser?window.QamarzunaPi.apiUser():null;document.getElementById('accountStatus').textContent=u?('مسجل دخولك بـPi باسم '+u.pi_username+' ✅'):'مش مسجل دخولك بـPi دلوقتي.'}">
+    <button class="icon-btn" id="accountBtn" type="button" aria-label="حسابي والاشتراك">
       <svg><use href="#i-users"/></svg>
     </button>
     <button class="icon-btn" id="cartBtn" aria-label="سلة التسوق">
@@ -9030,6 +9030,18 @@ onCancel:function(){b.disabled=false;b.textContent="تجربة دفع Testnet �
 onError:function(e){b.disabled=false;b.textContent="تجربة دفع Testnet — 0.01";alert("خطأ في الدفع التجريبي: "+(e&&e.message||e))}
 })}).catch(function(e){b.disabled=false;b.textContent="تجربة دفع Testnet — 0.01";alert("تعذر بدء الدفع: "+(e&&e.message||e))})};
 document.body.appendChild(b)})();
+</script>
+<script>
+document.addEventListener("click",function(e){
+  if(e.target.closest && e.target.closest("#accountBtn")){
+    e.preventDefault();e.stopPropagation();
+    var p=document.getElementById("accountPanel");
+    if(p){p.style.display="grid";p.style.zIndex="99999";
+      var u=window.QamarzunaPi&&window.QamarzunaPi.apiUser?window.QamarzunaPi.apiUser():null;
+      document.getElementById("accountStatus").textContent=u?("مسجل دخولك بـPi باسم "+u.pi_username+" ✅"):"مش مسجل دخولك بـPi دلوقتي.";
+    }
+  }
+},true);
 </script>
 </body>
 </html>
