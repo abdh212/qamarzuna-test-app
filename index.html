@@ -10324,14 +10324,53 @@ document.addEventListener("click",function(e){
 </script>
 <script>
 (function(){
-  var b=document.getElementById("shareFab");if(!b)return;
-  b.onclick=function(){
-    var link=/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna5009.pinet.com":"https://qamarzuna5919.pinet.com";
-    var text="تعالى جرّب تطبيق قمرزونا على Pi Browser 🌙 تسوق وخدمات وألعاب لودو ودومينو وجاكارو مع صحابك:\n"+link;
-    if(navigator.share){navigator.share({title:"قمرزونا | Qamarzuna",text:text,url:link}).catch(function(){});}
-    else if(navigator.clipboard){navigator.clipboard.writeText(text).then(function(){alert("✅ اتنسخ رابط قمرزونا، الصقه لصحابك في ماسنجر أو واتساب");});}
-    else prompt("انسخ رابط قمرزونا وابعه لصحابك:",text);
-  };
+  var share=document.getElementById("shareFab"),support=document.getElementById("supportFab");
+  if(share)share.style.display="none";
+  if(support)support.style.display="none";
+  var link=/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna5009.pinet.com":"https://qamarzuna5919.pinet.com";
+  var text="تعالى جرّب تطبيق قمرزونا على Pi Browser 🌙 تسوق وخدمات وألعاب لودو ودومينو وجاكارو مع صحابك:";
+  function openShare(){
+    var old=document.getElementById("shareMenu");if(old)old.remove();
+    var enc=encodeURIComponent(text+"\n"+link),encLink=encodeURIComponent(link),encText=encodeURIComponent(text);
+    var apps=[
+      ["💬","Messenger","fb-messenger://share?link="+encLink],
+      ["🟢","WhatsApp","https://wa.me/?text="+enc],
+      ["✈️","Telegram","https://t.me/share/url?url="+encLink+"&text="+encText],
+      ["📘","Facebook","https://www.facebook.com/sharer/sharer.php?u="+encLink],
+      ["𝕏","X","https://twitter.com/intent/tweet?text="+encText+"&url="+encLink],
+      ["📋","نسخ الرابط","copy"]
+    ];
+    var m=document.createElement("div");m.id="shareMenu";
+    m.style.cssText="position:fixed;inset:0;z-index:100030;background:rgba(10,8,40,.65);display:flex;align-items:flex-end;justify-content:center";
+    m.innerHTML='<div style="background:#fff;color:#111827;width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:22px;text-align:center"><div style="font-size:20px;font-weight:900;margin-bottom:16px">📤 شارك قمرزونا مع صحابك</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">'+
+      apps.map(function(a){return '<button data-shareapp="'+a[2]+'" style="background:#f3f4f6;border:0;border-radius:18px;padding:16px 4px;font-weight:900;cursor:pointer"><div style="font-size:34px">'+a[0]+'</div>'+a[1]+'</button>'}).join("")+
+      '</div><button id="shareClose" style="margin-top:16px;background:#111827;color:#fff;border:0;border-radius:999px;padding:12px 40px;font-weight:900">إغلاق</button></div>';
+    document.body.appendChild(m);
+    m.querySelector("#shareClose").onclick=function(){m.remove()};
+    m.onclick=function(e){if(e.target===m)m.remove()};
+    m.querySelectorAll("[data-shareapp]").forEach(function(b){b.onclick=function(){
+      var u=b.getAttribute("data-shareapp");
+      if(u==="copy"){
+        if(navigator.clipboard)navigator.clipboard.writeText(text+"\n"+link).then(function(){alert("✅ اتنسخ الرابط")});
+        else prompt("انسخ الرابط:",text+"\n"+link);
+        return;
+      }
+      location.href=u;
+    };});
+  }
+  var panel=document.createElement("div");
+  panel.style.cssText="position:fixed;left:12px;bottom:168px;z-index:10001;display:none;flex-direction:column;gap:8px;align-items:flex-start";
+  var sh=document.createElement("button");sh.textContent="📤 مشاركة مع الأصدقاء";
+  sh.style.cssText="padding:12px 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer";
+  sh.onclick=function(){panel.style.display="none";tg.textContent="🧰 أدوات";openShare();};
+  var su=document.createElement("button");su.textContent="🎧 الدعم";
+  su.style.cssText="padding:12px 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#14b8a6,#f59e0b);color:#fff;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer";
+  su.onclick=function(){panel.style.display="none";tg.textContent="🧰 أدوات";if(support)support.click();};
+  panel.appendChild(sh);panel.appendChild(su);
+  var tg=document.createElement("button");tg.textContent="🧰 أدوات";
+  tg.style.cssText="position:fixed;left:12px;bottom:104px;z-index:10002;padding:12px 18px;border:0;border-radius:999px;background:#111827;color:#fff;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer";
+  tg.onclick=function(){var open=panel.style.display!=="flex";panel.style.display=open?"flex":"none";tg.textContent=open?"✕ إغلاق":"🧰 أدوات";};
+  document.body.appendChild(panel);document.body.appendChild(tg);
 })();
 </script>
 </body>
