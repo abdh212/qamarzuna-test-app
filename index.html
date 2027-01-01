@@ -9470,13 +9470,13 @@ document.addEventListener("click",function(e){
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">🎲 لودو قمرزونا</h2>'+
       '<button id="ludoClose" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:9px 18px;font-weight:900">✕ إغلاق</button></div>'+
       '<p style="opacity:.9;margin:0 0 10px">العب ضد الكمبيوتر، أو اعمل غرفة وابعت الكود لصحابك تلعبوا مع بعض بجد.</p>'+
-      '<button id="ludoPanelBtn" title="الغرفة والمايك" style="position:fixed;left:14px;top:70px;z-index:100003;width:58px;height:58px;border-radius:50%;border:3px solid #facc15;background:linear-gradient(145deg,#7c3aed,#312e81);color:#fff;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55);touch-action:none;cursor:grab">👥</button>'+'<div id="ludoPanel" style="display:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:100002;width:min(92vw,420px);background:rgba(30,27,75,.97);border:2px solid #facc15;border-radius:20px;padding:14px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)">'+
+      '<button id="ludoPanelBtn" title="الغرفة والمايك" style="position:fixed;left:14px;top:70px;z-index:100003;width:58px;height:58px;border-radius:50%;border:3px solid #facc15;background:linear-gradient(145deg,#7c3aed,#312e81);color:#fff;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55);touch-action:none;cursor:grab">👥</button>'+'<div style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:100005;display:flex;gap:10px">'+'<button id="ludoMicOut" style="background:#7c3aed;color:#fff;border:3px solid #fff;border-radius:50%;width:60px;height:60px;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55)">🎙️</button>'+'<button id="ludoCamOut" style="background:#dc2626;color:#fff;border:3px solid #fff;border-radius:50%;width:60px;height:60px;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55)">📹</button></div>'+'<div id="ludoPanel" style="display:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:100002;width:min(92vw,420px);background:rgba(30,27,75,.97);border:2px solid #facc15;border-radius:20px;padding:14px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)">'+
       '<input id="ludoRoomName" value="رواد لودو باي" maxlength="60" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:170px;margin:3px">'+
       '<button id="ludoCreate" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">👥 اعمل غرفة لصحابك</button>'+
       '<input id="ludoCode" placeholder="كود الغرفة" maxlength="8" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:120px;text-transform:uppercase">'+
        '<button id="ludoRandom" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 24px;font-weight:900;margin:3px">🎲 صديق عشوائي</button>'+ '<button id="ludoJoin" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">ادخل الغرفة</button>'+
       '<div id="ludoRoomInfo" style="margin-top:8px;line-height:1.7"></div>'+
-      '<button id="ludoMic" style="background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">🎙️ صوت بس</button>'+'<button id="ludoCam" style="background:#dc2626;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">📹 كاميرا مباشر</button>'+'<div id="ludoVideos" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px"></div>'+'<div id="ludoFriends" style="margin-top:10px;font-size:14px"></div>'+'<div style="margin-top:10px;background:rgba(255,255,255,.1);border-radius:16px;padding:10px">'+'<div style="font-weight:900;margin-bottom:6px">💬 محادثة خاصة</div>'+'<div id="ludoDmMsgs" style="max-height:150px;overflow:auto;text-align:right;font-size:14px;line-height:1.7;margin-bottom:8px"></div>'+'<input id="ludoDmInput" placeholder="اكتب رسالة خاصة…" maxlength="300" style="padding:11px;border-radius:999px;border:0;width:65%;font-weight:700"> '+'<button id="ludoDmSend" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 18px;font-weight:900">ابعت</button></div>'+
+      '<button id="ludoMic" style="background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">🎙️ صوت بس</button>'+'<button id="ludoCam" style="background:#dc2626;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">📹 كاميرا مباشر</button>'+'<style>#ludoVideos,#domVideos{position:fixed;inset:0;z-index:100004;pointer-events:none;margin:0!important}#ludoVideos>div,#domVideos>div{position:absolute;width:96px}#ludoVideos>div:nth-child(1),#domVideos>div:nth-child(1){top:64px;right:8px}#ludoVideos>div:nth-child(2),#domVideos>div:nth-child(2){top:64px;left:8px}#ludoVideos>div:nth-child(3),#domVideos>div:nth-child(3){bottom:96px;right:8px}#ludoVideos>div:nth-child(4),#domVideos>div:nth-child(4){bottom:96px;left:8px}#ludoVideos video,#domVideos video{width:96px!important;height:96px!important;border-radius:16px!important}</style>'+'<div id="ludoVideos"></div>'+'<div id="ludoFriends" style="margin-top:10px;font-size:14px"></div>'+'<div style="margin-top:10px;background:rgba(255,255,255,.1);border-radius:16px;padding:10px">'+'<div style="font-weight:900;margin-bottom:6px">💬 محادثة خاصة</div>'+'<div id="ludoDmMsgs" style="max-height:150px;overflow:auto;text-align:right;font-size:14px;line-height:1.7;margin-bottom:8px"></div>'+'<input id="ludoDmInput" placeholder="اكتب رسالة خاصة…" maxlength="300" style="padding:11px;border-radius:999px;border:0;width:65%;font-weight:700"> '+'<button id="ludoDmSend" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 18px;font-weight:900">ابعت</button></div>'+
       '<div id="ludoVoiceInfo" style="margin-top:6px;font-size:14px"></div>'+
       '<button id="ludoStart" style="display:none;background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 28px;font-weight:900;margin-top:8px">▶ ابدأ اللعبة</button>'+
       '</div>'+
@@ -9488,6 +9488,7 @@ document.addEventListener("click",function(e){
       '<button id="ludoAgain" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:14px 22px;font-weight:900">لعبة جديدة</button>'+
       '</div></div>';
       document.body.appendChild(overlay);
+      overlay.appendChild(overlay.querySelector("#ludoVideos"));
       boardEl=overlay.querySelector("#ludoBoard");
       msgEl=overlay.querySelector("#ludoMsg");
       diceBtn=overlay.querySelector("#ludoRoll");
@@ -9499,6 +9500,8 @@ document.addEventListener("click",function(e){
         overlay.querySelector("#ludoRoomInfo").insertAdjacentHTML("beforeend",d.status==="waiting"?"<br>⏳ مستني صديق عشوائي يدخل… أول ما يدخل اللعبة هتبدأ لوحدها. شغّل الصوت أو الكاميرا من تحت.":"<br>🎉 لقيت صديق! اللعبة بدأت، شغّل الصوت أو الكاميرا.");
       }).catch(function(e){alert("ما قدرناش نلاقي صديق: "+e.message)})};
       overlay.querySelector("#ludoMic").onclick=function(){voiceToggle(false)};
+      overlay.querySelector("#ludoMicOut").onclick=function(){voiceToggle(false)};
+      overlay.querySelector("#ludoCamOut").onclick=function(){if(voice.on){voiceToggle(false);}else{voiceToggle(true);}};
       overlay.querySelector("#ludoCam").onclick=function(){if(voice.on){voiceToggle(false);}else{voiceToggle(true);}};
       (function(){var pb=overlay.querySelector("#ludoPanelBtn"),pn=overlay.querySelector("#ludoPanel"),moved=false,sx,sy,ox,oy;
       pb.addEventListener("pointerdown",function(e){moved=false;sx=e.clientX;sy=e.clientY;var r=pb.getBoundingClientRect();ox=r.left;oy=r.top;pb.setPointerCapture(e.pointerId)});
@@ -9777,7 +9780,7 @@ document.addEventListener("click",function(e){
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">🁢 دومينو قمرزونا</h2>'+
       '<button id="domClose" style="background:#fff;color:#052e22;border:0;border-radius:999px;padding:9px 18px;font-weight:900">✕ إغلاق</button></div>'+
       '<button id="domPanelBtn" title="الغرفة والمايك" style="position:fixed;left:14px;top:70px;z-index:100003;width:58px;height:58px;border-radius:50%;border:3px solid #facc15;background:linear-gradient(145deg,#059669,#052e22);color:#fff;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55);touch-action:none;cursor:grab">👥</button>'+
-      '<div id="domPanel" style="display:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:100002;width:min(92vw,420px);background:rgba(5,46,34,.97);border:2px solid #facc15;border-radius:20px;padding:14px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)">'+
+      '<div style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:100005;display:flex;gap:10px">'+'<button id="domMicOut" style="background:#7c3aed;color:#fff;border:3px solid #fff;border-radius:50%;width:60px;height:60px;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55)">🎙️</button>'+'<button id="domCamOut" style="background:#dc2626;color:#fff;border:3px solid #fff;border-radius:50%;width:60px;height:60px;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55)">📹</button></div>'+'<div id="domPanel" style="display:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:100002;width:min(92vw,420px);background:rgba(5,46,34,.97);border:2px solid #facc15;border-radius:20px;padding:14px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)">'+
       '<input id="domRoomName" value="رواد دومينو باي" maxlength="60" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:170px;margin:3px">'+
       '<button id="domCreate" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">👥 اعمل غرفة لصحابك</button>'+
       '<button id="domRandom" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 24px;font-weight:900;margin:3px">🎲 صديق عشوائي</button>'+
@@ -9786,7 +9789,7 @@ document.addEventListener("click",function(e){
       '<div id="domRoomInfo" style="margin-top:8px;line-height:1.7"></div>'+
       '<button id="domMic" style="background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">🎙️ صوت بس</button>'+
       '<button id="domCam" style="background:#dc2626;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">📹 كاميرا مباشر</button>'+
-      '<div id="domVideos" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px"></div>'+
+      '<div id="domVideos"></div>'+
       '<div id="domVoiceInfo" style="margin-top:6px;font-size:14px"></div>'+
       '<div id="domFriends" style="margin-top:10px;font-size:14px"></div>'+
       '<div style="margin-top:10px;background:rgba(255,255,255,.1);border-radius:16px;padding:10px"><div style="font-weight:900;margin-bottom:6px">💬 محادثة خاصة</div>'+
@@ -9803,6 +9806,7 @@ document.addEventListener("click",function(e){
       '<button id="domPass" style="display:none;background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:14px 30px;font-size:17px;font-weight:900">عدّي الدور</button>'+
       '<button id="domAgain" style="background:#fff;color:#052e22;border:0;border-radius:999px;padding:14px 22px;font-weight:900">لعبة جديدة</button></div></div>';
       document.body.appendChild(overlay);
+      overlay.appendChild(overlay.querySelector("#domVideos"));
       overlay.querySelector("#domClose").onclick=function(){overlay.style.display="none";stopPoll();};
       overlay.querySelector("#domCreate").onclick=function(){api("/api/games/domino/rooms","POST",{name:overlay.querySelector("#domRoomName").value}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش نعمل غرفة: "+e.message)})};
       overlay.querySelector("#domRandom").onclick=function(){api("/api/games/domino/rooms/random","POST",{}).then(function(d){applyRoom(d);startPoll();
@@ -9810,6 +9814,8 @@ document.addEventListener("click",function(e){
       overlay.querySelector("#domJoin").onclick=function(){var code=overlay.querySelector("#domCode").value.trim().toUpperCase();if(!code){alert("اكتب كود الغرفة");return}
         api("/api/games/domino/rooms/join","POST",{code:code}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش ندخل: "+e.message)})};
       overlay.querySelector("#domMic").onclick=function(){voiceToggle(false)};
+      overlay.querySelector("#domMicOut").onclick=function(){voiceToggle(false)};
+      overlay.querySelector("#domCamOut").onclick=function(){voiceToggle(!voice.on)};
       overlay.querySelector("#domCam").onclick=function(){voiceToggle(!voice.on)};
       overlay.querySelector("#domStart").onclick=function(){
         if(room&&room.players&&room.players.length<2){stopPoll();overlay.querySelector("#domRoomInfo").innerHTML="بتلعب لوحدك ضد الكمبيوتر 🤖";overlay.querySelector("#domStart").style.display="none";newSolo();return;}
