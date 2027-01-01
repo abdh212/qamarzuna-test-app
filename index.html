@@ -9612,7 +9612,13 @@ document.addEventListener("click",function(e){
       msgEl=overlay.querySelector("#ludoMsg");
       diceBtn=overlay.querySelector("#ludoRoll");
       diceEl=diceBtn;
-      overlay.querySelector("#ludoClose").onclick=function(){overlay.style.display="none";stopPoll();};
+      overlay.querySelector("#ludoClose").onclick=function(){
+        if(room&&room.status==="playing"){
+          if(!confirm("لو خرجت دلوقتي هتخسر الجولة والتاني هيكسب +100 QZC. متأكد؟"))return;
+          api("/api/games/ludo/rooms/"+room.code+"/leave","POST",{}).catch(function(){});
+        }
+        overlay.style.display="none";stopPoll();
+      };
       overlay.querySelector("#ludoCreate").onclick=function(){api("/api/games/ludo/rooms","POST",{name:overlay.querySelector("#ludoRoomName").value}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش نعمل غرفة: "+e.message)})};
       overlay.querySelector("#ludoSpectate").onclick=function(){var code=overlay.querySelector("#ludoCode").value.trim().toUpperCase();if(!code){alert("اكتب كود الغرفة");return}
         api("/api/games/ludo/rooms/"+code+"/spectate","POST",{}).then(function(d){applyRoom(d);startPoll();alert("دخلت متفرج 👀 شجع من خانة التشجيع");}).catch(function(e){alert("ما قدرناش ندخل: "+e.message)})};
