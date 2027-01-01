@@ -9327,11 +9327,11 @@ document.addEventListener("click",function(e){
     overlay.querySelectorAll("[data-gift]").forEach(function(b){
       b.onclick=function(){
         var to=b.getAttribute("data-gift");
-        var gifts=["🌹","🎁","❤️","⭐","🌸"];
-        var g=gifts[Math.floor(Math.random()*gifts.length)];
-        api("/api/games/ludo/rooms/"+room.code+"/voice","POST",{type:"gift",to:to,payload:{gift:g}}).then(function(){
-          showGift(g,"بعت "+g+" لـ "+to);
-        }).catch(function(e){alert("ما اتبعتتش: "+e.message)});
+        giftMenu(to,function(g){
+          api("/api/games/ludo/rooms/"+room.code+"/voice","POST",{type:"gift",to:to,payload:{gift:g}}).then(function(){
+            showGift(g,"بعت "+g+" لـ "+to);
+          }).catch(function(e){alert("ما اتبعتتش: "+e.message)});
+        });
       };
     });
     render();
@@ -9391,7 +9391,43 @@ document.addEventListener("click",function(e){
       voiceSend("offer",name,{sdp:pc.localDescription});
     }).catch(function(){});
   }
+
+  function giftMenu(to,send){
+    var old=document.getElementById("giftMenu");if(old)old.remove();
+    var m=document.createElement("div");m.id="giftMenu";
+    m.style.cssText="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100020;background:rgba(30,27,75,.97);border:2px solid #facc15;border-radius:24px;padding:18px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.65);width:min(92vw,360px);color:#fff";
+    var items=[["🥚","بيضة تتطقش"],["🌹","وردة"],["💋","بوسة"],["🎁","هدية"],["❤️","قلب"],["⭐","نجمة"],["🌸","زهرة"],["🍅","طماطم"]];
+    m.innerHTML='<div style="font-weight:900;font-size:18px;margin-bottom:12px">ابعت لـ '+esc(to)+'</div>'+
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">'+
+      items.map(function(it){return '<button data-giftitem="'+it[0]+'" style="background:rgba(255,255,255,.14);border:0;border-radius:16px;padding:10px 2px;color:#fff;cursor:pointer"><div style="font-size:32px">'+it[0]+'</div><div style="font-size:12px;font-weight:800">'+it[1]+'</div></button>'}).join("")+
+      '</div><button id="giftMenuClose" style="margin-top:14px;background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:10px 28px;font-weight:900">إغلاق</button>';
+    document.body.appendChild(m);
+    m.querySelector("#giftMenuClose").onclick=function(){m.remove()};
+    m.querySelectorAll("[data-giftitem]").forEach(function(b){b.onclick=function(){
+      var g=b.getAttribute("data-giftitem");m.remove();send(g);};});
+  }
+
+  function giftMenuDom(to,send){
+    var old=document.getElementById("giftMenuDom");if(old)old.remove();
+    var m=document.createElement("div");m.id="giftMenuDom";
+    m.style.cssText="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100020;background:rgba(30,27,75,.97);border:2px solid #facc15;border-radius:24px;padding:18px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.65);width:min(92vw,360px);color:#fff";
+    var items=[["🥚","بيضة تتطقش"],["🌹","وردة"],["💋","بوسة"],["🎁","هدية"],["❤️","قلب"],["⭐","نجمة"],["🌸","زهرة"],["🍅","طماطم"]];
+    m.innerHTML='<div style="font-weight:900;font-size:18px;margin-bottom:12px">ابعت لـ '+esc(to)+'</div>'+
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">'+
+      items.map(function(it){return '<button data-giftitem="'+it[0]+'" style="background:rgba(255,255,255,.14);border:0;border-radius:16px;padding:10px 2px;color:#fff;cursor:pointer"><div style="font-size:32px">'+it[0]+'</div><div style="font-size:12px;font-weight:800">'+it[1]+'</div></button>'}).join("")+
+      '</div><button id="giftMenuDomClose" style="margin-top:14px;background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:10px 28px;font-weight:900">إغلاق</button>';
+    document.body.appendChild(m);
+    m.querySelector("#giftMenuDomClose").onclick=function(){m.remove()};
+    m.querySelectorAll("[data-giftitem]").forEach(function(b){b.onclick=function(){
+      var g=b.getAttribute("data-giftitem");m.remove();send(g);};});
+  }
   function showGift(g,text){
+    if(g==="🥚"||g==="🍅"){
+      var splat=document.createElement("div");
+      splat.style.cssText="position:fixed;inset:0;z-index:100021;pointer-events:none;display:flex;align-items:center;justify-content:center";
+      splat.innerHTML='<div style="text-align:center;animation:eggSplat .5s ease"><div style="font-size:170px;line-height:1">'+(g==="🥚"?"🍳":"💥")+'</div><div style="background:rgba(30,27,75,.92);color:#fff;padding:12px 22px;border-radius:999px;font-weight:900;font-size:18px">'+esc(text)+'</div></div><style>@keyframes eggSplat{0%{transform:scale(.2) rotate(-20deg);opacity:0}60%{transform:scale(1.25) rotate(6deg);opacity:1}100%{transform:scale(1)}}</style>';
+      document.body.appendChild(splat);setTimeout(function(){splat.remove()},3000);return;
+    }
     var layer=document.createElement("div");
     layer.style.cssText="position:fixed;inset:0;z-index:100002;pointer-events:none;overflow:hidden";
     var msg=document.createElement("div");
@@ -9416,7 +9452,7 @@ document.addEventListener("click",function(e){
       if(cbox){cbox.innerHTML+='<div><b>'+esc(sig.from_username)+':</b> '+esc(sig.payload.text)+'</div>';cbox.scrollTop=cbox.scrollHeight;}return;}
     if(sig.type==="mute"){if(sig.payload.muted){if(voice.stream)voice.stream.getAudioTracks().forEach(function(t){t.enabled=false});voiceInfo("🔇 المضيف كتم صوتك");}
       else{if(voice.stream)voice.stream.getAudioTracks().forEach(function(t){t.enabled=true});voiceInfo("🔊 المضيف سمح لك تتكلم");}return;}
-    if(sig.type==="gift"){showGift(sig.payload.gift||"🌹",sig.from_username+" بعتلك "+(sig.payload.gift||"🌹"));return;}
+    if(sig.type==="gift"){showGift(sig.payload.gift||"🌹",sig.payload.gift==="🥚"?sig.from_username+" طقش عليك بيضة 🍳":sig.payload.gift==="💋"?sig.from_username+" بعتلك بوسة 💋":sig.from_username+" بعتلك "+(sig.payload.gift||"🌹"));return;}
     if(sig.type==="dm"&&sig.payload.text){
       var box=overlay.querySelector("#ludoDmMsgs");
       if(box){box.innerHTML+='<div><b>'+esc(sig.from_username)+' ← انت:</b> '+esc(sig.payload.text)+'</div>';box.scrollTop=box.scrollHeight;}
@@ -9718,8 +9754,8 @@ document.addEventListener("click",function(e){
       inp.value="";voiceSend("cheer",null,{text:text});
     };
     overlay.querySelectorAll("[data-dgift]").forEach(function(b){b.onclick=function(){
-      var gifts=["🌹","🎁","❤️","⭐","🌸"];var g=gifts[Math.floor(Math.random()*gifts.length)];
-      voiceSend("gift",b.getAttribute("data-dgift"),{gift:g});showGift(g,"بعت "+g+" لـ "+b.getAttribute("data-dgift"));};});
+      var to=b.getAttribute("data-dgift");
+      giftMenuDom(to,function(g){voiceSend("gift",to,{gift:g});showGift(g,"بعت "+g+" لـ "+to);});};});
     overlay.querySelectorAll("[data-dfriend]").forEach(function(b){b.onclick=function(){
       var name=b.getAttribute("data-dfriend");var fr=[];
       try{fr=JSON.parse(localStorage.getItem("qamarzunaFriends")||"[]")}catch(e){}
@@ -9743,6 +9779,12 @@ document.addEventListener("click",function(e){
     box.innerHTML=fr.length?"👥 أصحابك: "+fr.map(function(n){return '<span style="background:rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;margin:2px;display:inline-block">'+esc(n)+'</span>'}).join(""):"";
   }
   function showGift(g,text){
+    if(g==="🥚"||g==="🍅"){
+      var splat=document.createElement("div");
+      splat.style.cssText="position:fixed;inset:0;z-index:100021;pointer-events:none;display:flex;align-items:center;justify-content:center";
+      splat.innerHTML='<div style="text-align:center;animation:eggSplat .5s ease"><div style="font-size:170px;line-height:1">'+(g==="🥚"?"🍳":"💥")+'</div><div style="background:rgba(30,27,75,.92);color:#fff;padding:12px 22px;border-radius:999px;font-weight:900;font-size:18px">'+esc(text)+'</div></div><style>@keyframes eggSplat{0%{transform:scale(.2) rotate(-20deg);opacity:0}60%{transform:scale(1.25) rotate(6deg);opacity:1}100%{transform:scale(1)}}</style>';
+      document.body.appendChild(splat);setTimeout(function(){splat.remove()},3000);return;
+    }
     var layer=document.createElement("div");layer.style.cssText="position:fixed;inset:0;z-index:100012;pointer-events:none;overflow:hidden";
     layer.innerHTML='<div style="position:absolute;left:50%;top:16%;transform:translateX(-50%);background:rgba(30,27,75,.92);color:#fff;padding:12px 22px;border-radius:999px;font-weight:900">'+esc(text)+'</div>';
     for(var i=0;i<18;i++){var el=document.createElement("div");el.textContent=g;
@@ -9774,7 +9816,7 @@ document.addEventListener("click",function(e){
     return pc;
   }
   function voiceHandle(sig){
-    if(sig.type==="gift"){showGift(sig.payload.gift||"🌹",sig.from_username+" بعتلك "+(sig.payload.gift||"🌹"));return;}
+    if(sig.type==="gift"){showGift(sig.payload.gift||"🌹",sig.payload.gift==="🥚"?sig.from_username+" طقش عليك بيضة 🍳":sig.payload.gift==="💋"?sig.from_username+" بعتلك بوسة 💋":sig.from_username+" بعتلك "+(sig.payload.gift||"🌹"));return;}
     if(sig.type==="dm"&&sig.payload.text){var box=overlay.querySelector("#domDmMsgs");
       if(box){box.innerHTML+='<div><b>'+esc(sig.from_username)+' ← انت:</b> '+esc(sig.payload.text)+'</div>';box.scrollTop=box.scrollHeight;}
       var pn=overlay.querySelector("#domPanel");if(pn)pn.style.display="";return;}
