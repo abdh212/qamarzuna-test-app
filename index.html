@@ -9294,10 +9294,12 @@ document.addEventListener("click",function(e){
         return '<span style="background:rgba(14,165,233,.25);border-radius:999px;padding:4px 10px;margin:2px;display:inline-block">'+esc(sp.username)+
         (d.host?' <button data-ludomute="'+esc(sp.username)+'" style="border:0;background:#dc2626;color:#fff;border-radius:999px;padding:3px 9px;font-weight:900">🔇 اكتم</button> <button data-ludounmute="'+esc(sp.username)+'" style="border:0;background:#22c55e;color:#052e16;border-radius:999px;padding:3px 9px;font-weight:900">🔊 اسمح</button>':'')+'</span>';
       }).join(""):"")+
-      (d.host?"<br><small>انت المضيف: تقدر تكتم أو تسمح لأي متفرج من أزرار 🔇 🔊</small>":"");
-    overlay.querySelector("#ludoStart").style.display=(d.host&&d.status==="waiting")?"":"none";
+      (d.host?"<br><small>انت المضيف: تقدر تكتم أو تسمح لأي متفرج من أزرار 🔇 🔊</small>":"")+
+      (d.status==="finished"&&d.myColor===null?'<br><button id="ludoNext" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:14px 28px;font-weight:900;font-size:18px;margin-top:10px">✅ دخول اللعبة الجاية</button>':"");
+    overlay.querySelector("#ludoStart").style.display=(d.host&&(d.status==="waiting"||d.status==="finished"))?"":"none";
     if(d.status==="playing"){var pn=overlay.querySelector("#ludoPanel");if(pn)pn.style.display="none";}
-    var sb=overlay.querySelector("#ludoStart");if(sb){sb.style.display=(d.host&&d.status==="waiting")?"block":"none";sb.style.margin="14px auto";sb.style.fontSize="22px";sb.style.padding="16px 42px";overlay.querySelector("#ludoRoomInfo").insertAdjacentElement("afterend",sb);if(d.host&&d.status==="waiting"){var ready=d.players.length>=2;sb.disabled=!ready;sb.textContent=ready?"▶ ابدأ اللعبة":"⏳ منتظر دخول الأعضاء ("+d.players.length+"/4)";sb.style.opacity=ready?"1":".65";}}
+    if(d.status==="finished"){var pn2=overlay.querySelector("#ludoPanel");if(pn2)pn2.style.display="";}
+    var sb=overlay.querySelector("#ludoStart");if(sb){sb.style.display=(d.host&&(d.status==="waiting"||d.status==="finished"))?"block":"none";sb.style.margin="14px auto";sb.style.fontSize="22px";sb.style.padding="16px 42px";overlay.querySelector("#ludoRoomInfo").insertAdjacentElement("afterend",sb);if(d.host&&(d.status==="waiting"||d.status==="finished")){var ready=d.players.length>=2;sb.disabled=!ready;sb.textContent=d.status==="finished"?"▶ لعبة جديدة بمجموعة جديدة":ready?"▶ ابدأ اللعبة":"⏳ منتظر دخول الأعضاء ("+d.players.length+"/4)";sb.style.opacity=ready?"1":".65";}}
     ["#ludoCreate","#ludoRandom","#ludoJoin","#ludoSpectate","#ludoCode","#ludoRoomName"].forEach(function(sel){var el=overlay.querySelector(sel);if(el)el.style.display="none";});
     overlay.querySelector("#ludoMic").style.display="";
     var copyBtn=overlay.querySelector("#ludoCopyCode");
@@ -9307,6 +9309,7 @@ document.addEventListener("click",function(e){
       if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(done).catch(function(){prompt("انسخ الكود:",code);});}
       else prompt("انسخ الكود:",code);
     };
+    var nextBtn=overlay.querySelector("#ludoNext");if(nextBtn)nextBtn.onclick=function(){api("/api/games/ludo/rooms/"+room.code+"/next","POST",{}).then(function(dd){applyRoom(dd);alert("دخلت اللعبة الجاية ✅ استنى المضيف يبدأ");}).catch(function(e){alert(e.message)})};
     var camBtn=overlay.querySelector("[data-camera]");
     if(camBtn)camBtn.onclick=function(){
       var inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.capture="user";
