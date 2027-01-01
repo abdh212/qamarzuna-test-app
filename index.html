@@ -9080,8 +9080,11 @@ document.addEventListener("click",function(e){
       msgEl.innerHTML=(state.event?esc(state.event)+"<br>":"")+
         (room.status==="waiting"?"مستنيين صحابك يدخلوا بالكود…":
          room.status==="finished"?"خلصت اللعبة 🏆":
-         mine?(state.dice?(state.movable&&state.movable.length>1?"جبت "+state.dice+" — اختار الحجر اللي عايز تلعبه 👆":"جبت "+state.dice+" — الحجر بيتحرك…"):"دورك! اضغط النرد 🎲"):"دور "+esc(playerName(state.turn))+"…");
-      diceBtn.disabled=room.status!=="playing"||!mine||!!state.dice;
+         mine?(turnWaiting&&!state.dice?"استنى ثواني… دورك جاي ⏳":state.dice?(state.movable&&state.movable.length>1?"جبت "+state.dice+" — اختار الحجر اللي عايز تلعبه 👆":"جبت "+state.dice+" — الحجر بيتحرك…"):"دورك! اضغط النرد 🎲"):"دور "+esc(playerName(state.turn))+"…");
+      if(window.__ludoLastTurn!==state.turn){window.__ludoLastTurn=state.turn;window.__ludoTurnWaitUntil=Date.now()+3000;}
+      var turnWaiting=Date.now()<(window.__ludoTurnWaitUntil||0);
+      diceBtn.disabled=room.status!=="playing"||!mine||!!state.dice||turnWaiting;
+      if(turnWaiting&&mine&&!state.dice)setTimeout(render,3100);
       if(state.lastDice)setDice(state.lastDice);
       if(mine&&state.dice&&state.movable&&state.movable.length===1){
         var mk=room.code+"-"+state.turn+"-"+state.dice+"-"+state.movable.join(",");
