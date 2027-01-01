@@ -9611,7 +9611,7 @@ document.addEventListener("click",function(e){
       '<button id="ludoClose" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:9px 18px;font-weight:900">✕ إغلاق</button></div>'+
       '<p style="opacity:.9;margin:0 0 10px">العب ضد الكمبيوتر، أو اعمل غرفة وإرسال الكود لصحابك تلعبوا مع بعض بجد.</p>'+
       '<button id="ludoPanelBtn" title="الغرفة والمايك" style="position:fixed;left:14px;top:70px;z-index:100003;width:58px;height:58px;border-radius:50%;border:3px solid #facc15;background:linear-gradient(145deg,#7c3aed,#312e81);color:#fff;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55);touch-action:none;cursor:grab">👥</button>'+'<button id="ludoAvMenu" title="الصوت والكاميرا" style="position:fixed;bottom:120px;left:10px;z-index:100006;background:#7c3aed;color:#fff;border:3px solid #facc15;border-radius:50%;width:62px;height:62px;font-size:28px;box-shadow:0 10px 26px rgba(0,0,0,.55)">🎙️📹</button>'+'<div id="ludoAvBox" style="position:fixed;bottom:192px;left:10px;z-index:100005;display:none;flex-direction:column;gap:10px">'+'<button id="ludoMicOut" style="background:#7c3aed;color:#fff;border:3px solid #fff;border-radius:50%;width:60px;height:60px;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55)">🎙️</button>'+'<button id="ludoCamOut" style="background:#dc2626;color:#fff;border:3px solid #fff;border-radius:50%;width:60px;height:60px;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55)">📹</button></div>'+'<div id="ludoPanel" style="position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:100002;width:min(92vw,420px);background:rgba(30,27,75,.97);border:2px solid #facc15;border-radius:20px;padding:14px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)">'+
-      '<input id="ludoRoomName" value="رواد لودو باي" maxlength="60" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:170px;margin:3px">'+
+      
       '<button id="ludoCreate" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">👥 اعمل غرفة لصحابك</button>'+
       '<input id="ludoCode" placeholder="كود الغرفة" maxlength="8" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:120px;text-transform:uppercase">'+
        '<button id="ludoRandom" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 24px;font-weight:900;margin:3px">🎲 صديق عشوائي</button>'+ '<button id="ludoSpectate" style="display:none;background:#0ea5e9;color:#fff;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">👀 ادخل متفرج</button>'+'<button id="ludoJoin" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">دخول عضو ✅</button>'+
@@ -9666,7 +9666,7 @@ document.addEventListener("click",function(e){
           setTimeout(sync,600);
         };
       };
-      overlay.querySelector("#ludoCreate").onclick=function(){api("/api/games/ludo/rooms","POST",{name:overlay.querySelector("#ludoRoomName").value}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش نعمل غرفة: "+e.message)})};
+      overlay.querySelector("#ludoCreate").onclick=function(){api("/api/games/ludo/rooms","POST",{name:"رواد لودو باي"}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش نعمل غرفة: "+e.message)})};
       overlay.querySelector("#ludoSpectate").onclick=function(){var code=overlay.querySelector("#ludoCode").value.trim().toUpperCase();if(!code){alert("اكتب كود الغرفة");return}
         api("/api/games/ludo/rooms/"+code+"/spectate","POST",{}).then(function(d){applyRoom(d);startPoll();alert("دخلت متفرج 👀 شجع من خانة التشجيع");}).catch(function(e){alert("ما قدرناش ندخل: "+e.message)})};
       overlay.querySelector("#ludoJoin").onclick=function(){var code=overlay.querySelector("#ludoCode").value.trim().toUpperCase();if(!code){alert("اكتب كود الغرفة");return}api("/api/games/ludo/rooms/join","POST",{code:code}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش ندخل: "+e.message)})};
@@ -9996,7 +9996,7 @@ document.addEventListener("click",function(e){
       '<button id="domClose" style="background:#fff;color:#052e22;border:0;border-radius:999px;padding:9px 18px;font-weight:900">✕ إغلاق</button></div>'+
       '<button id="domPanelBtn" title="الغرفة والمايك" style="position:fixed;left:14px;top:70px;z-index:100003;width:58px;height:58px;border-radius:50%;border:3px solid #facc15;background:linear-gradient(145deg,#059669,#052e22);color:#fff;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55);touch-action:none;cursor:grab">👥</button>'+
       '<div style="position:fixed;bottom:120px;left:10px;z-index:100005;display:flex;flex-direction:column;gap:10px">'+'<button id="domMicOut" style="background:#7c3aed;color:#fff;border:3px solid #fff;border-radius:50%;width:60px;height:60px;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55)">🎙️</button>'+'<button id="domCamOut" style="background:#dc2626;color:#fff;border:3px solid #fff;border-radius:50%;width:60px;height:60px;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55)">📹</button></div>'+'<div id="domPanel" style="position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:100002;width:min(92vw,420px);background:rgba(5,46,34,.97);border:2px solid #facc15;border-radius:20px;padding:14px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)">'+
-      '<input id="domRoomName" value="رواد دومينو باي" maxlength="60" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:170px;margin:3px">'+
+      
       '<button id="domCreate" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">👥 اعمل غرفة لصحابك</button>'+
       '<button id="domRandom" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 24px;font-weight:900;margin:3px">🎲 صديق عشوائي</button>'+
       '<input id="domCode" placeholder="كود الغرفة" maxlength="8" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:120px;text-transform:uppercase">'+
@@ -10023,7 +10023,7 @@ document.addEventListener("click",function(e){
       document.body.appendChild(overlay);
       overlay.appendChild(overlay.querySelector("#domVideos"));
       overlay.querySelector("#domClose").onclick=function(){overlay.style.display="none";stopPoll();};
-      overlay.querySelector("#domCreate").onclick=function(){api("/api/games/domino/rooms","POST",{name:overlay.querySelector("#domRoomName").value}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش نعمل غرفة: "+e.message)})};
+      overlay.querySelector("#domCreate").onclick=function(){api("/api/games/domino/rooms","POST",{name:"رواد دومينو باي"}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش نعمل غرفة: "+e.message)})};
       overlay.querySelector("#domRandom").onclick=function(){api("/api/games/domino/rooms/random","POST",{}).then(function(d){applyRoom(d);startPoll();
         overlay.querySelector("#domRoomInfo").insertAdjacentHTML("beforeend",d.status==="waiting"?"<br>⏳ مستني صديق عشوائي يدخل… أول ما يدخل اللعبة هتبدأ لوحدها.":"<br>🎉 لقيت صديق! اللعبة بدأت.");}).catch(function(e){alert(e.message)})};
       overlay.querySelector("#domSpectate").onclick=function(){var code=overlay.querySelector("#domCode").value.trim().toUpperCase();if(!code){alert("اكتب كود الغرفة");return}
@@ -10360,7 +10360,7 @@ document.addEventListener("click",function(e){
       '<button id="jackClose" style="background:#fff;color:#052e22;border:0;border-radius:999px;padding:9px 18px;font-weight:900">✕ إغلاق</button></div>'+
       '<button id="jackPanelBtn" title="الغرفة والمايك" style="position:fixed;left:14px;top:70px;z-index:100003;width:58px;height:58px;border-radius:50%;border:3px solid #facc15;background:linear-gradient(145deg,#059669,#052e22);color:#fff;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55);touch-action:none;cursor:grab">👥</button>'+
       '<div id="jackPanel" style="position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:100002;width:min(92vw,420px);background:rgba(5,46,34,.97);border:2px solid #facc15;border-radius:20px;padding:14px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)">'+
-      '<input id="jackRoomName" value="رواد جاكارو باي" maxlength="60" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:170px;margin:3px">'+
+      
       '<button id="jackCreate" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">👥 اعمل غرفة لصحابك</button>'+
       '<button id="jackRanjack" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 24px;font-weight:900;margin:3px">🎲 صديق عشوائي</button>'+
       '<input id="jackCode" placeholder="كود الغرفة" maxlength="8" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:120px;text-transform:uppercase">'+
@@ -10386,7 +10386,7 @@ document.addEventListener("click",function(e){
       '<button id="jackAuto" style="display:none;background:#facc15;color:#111827;border:0;border-radius:999px;padding:14px 18px;font-weight:900">🤖 أوتوماتيك: شغال</button><button id="jackAgain" style="background:#fff;color:#052e22;border:0;border-radius:999px;padding:14px 22px;font-weight:900">لعبة جديدة</button></div></div>';
       document.body.appendChild(overlay);
       overlay.querySelector("#jackClose").onclick=function(){overlay.style.display="none";stopPoll();};
-      overlay.querySelector("#jackCreate").onclick=function(){api("/api/games/jackaro/rooms","POST",{name:overlay.querySelector("#jackRoomName").value}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش نعمل غرفة: "+e.message)})};
+      overlay.querySelector("#jackCreate").onclick=function(){api("/api/games/jackaro/rooms","POST",{name:"رواد جاكارو باي"}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش نعمل غرفة: "+e.message)})};
       overlay.querySelector("#jackRanjack").onclick=function(){api("/api/games/jackaro/rooms/ranjack","POST",{}).then(function(d){applyRoom(d);startPoll();
         overlay.querySelector("#jackRoomInfo").insertAdjacentHTML("beforeend",d.status==="waiting"?"<br>⏳ مستني صديق عشوائي يدخل… أول ما يدخل اللعبة هتبدأ لوحدها.":"<br>🎉 لقيت صديق! اللعبة بدأت.");}).catch(function(e){alert(e.message)})};
       overlay.querySelector("#jackJoin").onclick=function(){var code=overlay.querySelector("#jackCode").value.trim().toUpperCase();if(!code){alert("اكتب كود الغرفة");return}
