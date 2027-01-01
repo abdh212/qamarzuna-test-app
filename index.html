@@ -9080,9 +9080,19 @@ document.addEventListener("click",function(e){
       msgEl.innerHTML=(state.event?esc(state.event)+"<br>":"")+
         (room.status==="waiting"?"مستنيين صحابك يدخلوا بالكود…":
          room.status==="finished"?"خلصت اللعبة 🏆":
-         mine?(state.dice?"جبت "+state.dice+" — اضغط قطعة مضيئة":"دورك! اضغط النرد 🎲"):"دور "+esc(playerName(state.turn))+"…");
+         mine?(state.dice?"جبت "+state.dice+" — الحجر بيتحرك…":"دورك! اضغط النرد 🎲"):"دور "+esc(playerName(state.turn))+"…");
       diceBtn.disabled=room.status!=="playing"||!mine||!!state.dice;
       if(state.lastDice)setDice(state.lastDice);
+      if(mine&&state.dice&&state.movable&&state.movable.length){
+        var mk=room.code+"-"+state.turn+"-"+state.dice+"-"+state.movable.join(",");
+        if(window.__ludoAutoMoveKey!==mk){window.__ludoAutoMoveKey=mk;
+          (function(tok,code){setTimeout(function(){
+            api("/api/games/ludo/rooms/"+code+"/move","POST",{token:tok}).then(applyRoom).catch(function(){
+              setTimeout(function(){api("/api/games/ludo/rooms/"+code+"/move","POST",{token:tok}).then(applyRoom).catch(function(){});},800);
+            });
+          },450);})(state.movable[0],room.code);
+        }
+      }
     }else{
       msgEl.innerHTML=state.over?msgEl.innerHTML:
         ("الدور: <b>"+NAMES[state.turn]+"</b> &nbsp;|&nbsp; وصل البيت: 🔴"+done[0]+" 🟢"+done[1]+" 🟡"+done[2]+" 🔵"+done[3]+
