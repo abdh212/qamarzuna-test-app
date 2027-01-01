@@ -9634,7 +9634,7 @@ document.addEventListener("click",function(e){
       diceBtn=overlay.querySelector("#ludoRoll");
       diceEl=diceBtn;
       overlay.querySelector("#ludoClose").onclick=function(){
-        if(room&&room.status==="playing"){
+        if(room&&(room.status==="playing"||(room.players&&room.players.length>=2))){
           if(!confirm("لو خرجت دلوقتي هتخسر الجولة والتاني هيكسب +100 QZC. متأكد؟"))return;
           api("/api/games/ludo/rooms/"+room.code+"/leave","POST",{}).catch(function(){});
         }
