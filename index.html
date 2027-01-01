@@ -9610,8 +9610,7 @@ document.addEventListener("click",function(e){
       '<div id="ludoBoard" dir="ltr" style="direction:ltr;position:relative;width:100%;aspect-ratio:1;background:linear-gradient(145deg,#fff8ec,#e8eef7);border:9px solid #7c4a21;outline:3px solid #d9a441;border-radius:20px;overflow:hidden;display:grid;box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,255,255,.7);grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr)">'+buildBoard()+'</div>'+
       '<div id="ludoMsg" style="text-align:center;font-size:16px;margin:14px 0;min-height:48px"></div>'+
       '<div style="display:flex;gap:12px;justify-content:center;align-items:center">'+
-      '<span id="ludoDice" style="display:inline-block;width:72px;height:72px;transform:rotate(-8deg);background:linear-gradient(145deg,#ffffff,#dbe2ea);border-radius:14px;box-shadow:0 8px 18px rgba(0,0,0,.45),inset 0 2px 3px #fff,inset 0 -3px 6px rgba(0,0,0,.18);position:relative;vertical-align:middle"></span>'+
-      '<button id="ludoRoll" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:14px 30px;font-size:18px;font-weight:900">ارمِ النرد 🎲</button>'+
+      '<button id="ludoRoll" aria-label="ارم النرد" style="width:84px;height:84px;transform:rotate(-8deg);background:linear-gradient(145deg,#ffffff,#dbe2ea);border:0;border-radius:16px;box-shadow:0 10px 22px rgba(0,0,0,.45),inset 0 2px 3px #fff,inset 0 -3px 6px rgba(0,0,0,.18);position:relative;vertical-align:middle;cursor:pointer;padding:0"></button>'+
       '<button id="ludoAuto" style="display:none;background:#facc15;color:#111827;border:0;border-radius:999px;padding:14px 18px;font-weight:900">🤖 أوتوماتيك: شغال</button>'+'<button id="ludoAgain" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:14px 22px;font-weight:900">لعبة جديدة</button>'+
       '</div></div>';
       document.body.appendChild(overlay);
@@ -9619,7 +9618,7 @@ document.addEventListener("click",function(e){
       boardEl=overlay.querySelector("#ludoBoard");
       msgEl=overlay.querySelector("#ludoMsg");
       diceBtn=overlay.querySelector("#ludoRoll");
-      diceEl=overlay.querySelector("#ludoDice");
+      diceEl=diceBtn;
       overlay.querySelector("#ludoClose").onclick=function(){overlay.style.display="none";stopPoll();};
       overlay.querySelector("#ludoCreate").onclick=function(){api("/api/games/ludo/rooms","POST",{name:overlay.querySelector("#ludoRoomName").value}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش نعمل غرفة: "+e.message)})};
       overlay.querySelector("#ludoSpectate").onclick=function(){var code=overlay.querySelector("#ludoCode").value.trim().toUpperCase();if(!code){alert("اكتب كود الغرفة");return}
