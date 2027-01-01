@@ -10482,7 +10482,7 @@ document.addEventListener("click",function(e){
     document.body.appendChild(m);
     m.querySelector("#qzcClose").onclick=function(){m.remove()};
     var base=(location.hostname.indexOf("test")>-1||location.hostname.indexOf("qamarzuna5009")>-1)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev";
-    var tok=localStorage.getItem("qamarzuna_session")||localStorage.getItem("session")||"";
+    var tok=(window.QamarzunaPi&&window.QamarzunaPi.apiToken&&window.QamarzunaPi.apiToken())||"";
     fetch(base+"/api/qzc/wallet",{headers:tok?{Authorization:"Bearer "+tok}:{}}).then(function(r){return r.json()}).then(function(d){
       var e=document.getElementById("qzcBalance");if(e)e.textContent=(d.qzc||0)+" QZC";
     }).catch(function(){var e=document.getElementById("qzcBalance");if(e)e.textContent="0 QZC";});
@@ -10508,8 +10508,45 @@ document.addEventListener("click",function(e){
   document.body.appendChild(b);refresh();setInterval(refresh,2000);
 })();
 </script>
-<!--QZ-DAILY--><script>(function(){function claim(kind,key,mins){try{var last=+localStorage.getItem(key)||0;if(Date.now()-last<mins*60000)return;localStorage.setItem(key,Date.now());var sess=localStorage.getItem("qamarzuna_session")||localStorage.getItem("session");if(!sess)return;var h=location.hostname;var api=(h.indexOf("qamarzuna-test-app")>=0||h.indexOf("qamarzuna5009")>=0)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev";fetch(api+"/api/qzc/daily",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+sess},body:JSON.stringify({kind:kind})}).then(function(r){return r.json()}).then(function(d){if(d&&d.points){var n=document.createElement("div");n.textContent="🌙 +"+d.points+" QZC مكافأة "+(kind==="login"?"دخول يومي":"تصفح")+" • رصيدك "+d.qzc;n.style.cssText="position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:999999;background:#065f46;color:#fff;padding:10px 16px;border-radius:999px;font-weight:900;box-shadow:0 12px 30px rgba(0,0,0,.45)";document.body.appendChild(n);setTimeout(function(){n.remove()},4500);}}).catch(function(){});}catch(e){}}
+<!--QZ-DAILY--><script>(function(){function claim(kind,key,mins){try{var last=+localStorage.getItem(key)||0;if(Date.now()-last<mins*60000)return;localStorage.setItem(key,Date.now());var sess=(window.QamarzunaPi&&window.QamarzunaPi.apiToken&&window.QamarzunaPi.apiToken())||"";if(!sess){localStorage.removeItem(key);return;}var h=location.hostname;var api=(h.indexOf("qamarzuna-test-app")>=0||h.indexOf("qamarzuna5009")>=0)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev";fetch(api+"/api/qzc/daily",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+sess},body:JSON.stringify({kind:kind})}).then(function(r){return r.json()}).then(function(d){if(d&&d.points){var n=document.createElement("div");n.textContent="🌙 +"+d.points+" QZC مكافأة "+(kind==="login"?"دخول يومي":"تصفح")+" • رصيدك "+d.qzc;n.style.cssText="position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:999999;background:#065f46;color:#fff;padding:10px 16px;border-radius:999px;font-weight:900;box-shadow:0 12px 30px rgba(0,0,0,.45)";document.body.appendChild(n);setTimeout(function(){n.remove()},4500);}}).catch(function(){});}catch(e){}}
     setTimeout(function(){claim("login","qzc_login_day",1440);},4000);
     setInterval(function(){try{var d=new Date().toISOString().slice(0,10);var k="qzc_browse_count_"+d;var c=+localStorage.getItem(k)||0;if(c>=6)return;var last=+localStorage.getItem("qzc_browse")||0;if(Date.now()-last>=600000)localStorage.setItem(k,c+1);}catch(e){}claim("browse","qzc_browse",10);},60000);
+    })();</script><!--QZ-REWARDS-CENTER--><script>(function(){
+    var btn=document.createElement("button");btn.id="qzcRewardsBtn";btn.textContent="🎁 المكافآت";
+    btn.style.cssText="position:fixed;bottom:150px;right:12px;z-index:999998;background:linear-gradient(145deg,#f59e0b,#dc2626);color:#fff;border:3px solid #fff;border-radius:999px;padding:10px 16px;font-weight:900;box-shadow:0 12px 30px rgba(0,0,0,.45)";
+    document.body.appendChild(btn);
+    var box=document.createElement("div");box.id="qzcRewardsBox";
+    box.style.cssText="display:none;position:fixed;inset:0;z-index:999999;background:rgba(2,6,23,.72);padding:18px;box-sizing:border-box";
+    box.innerHTML='<div style="max-width:420px;margin:12vh auto;background:#1e1b4b;color:#fff;border:2px solid #facc15;border-radius:22px;padding:20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)">'
+    +'<div style="font-size:26px;font-weight:900">🎁 مكافآت QZC</div>'
+    +'<div id="qzcBal" style="margin:12px 0;font-size:20px;font-weight:900">🌙 الرصيد: …</div>'
+    +'<div style="background:rgba(255,255,255,.08);border-radius:16px;padding:14px;margin:10px 0"><div style="font-weight:900">📅 دخول يومي +10 QZC</div><div id="qzcLoginTimer" style="margin:8px 0">…</div><button id="qzcLoginClaim" style="background:#059669;color:#fff;border:0;border-radius:999px;padding:10px 20px;font-weight:900">استلم</button></div>'
+    +'<div style="background:rgba(255,255,255,.08);border-radius:16px;padding:14px;margin:10px 0"><div style="font-weight:900">👀 تصفح +5 QZC</div><div id="qzcBrowseTimer" style="margin:8px 0">…</div><button id="qzcBrowseClaim" style="background:#2563eb;color:#fff;border:0;border-radius:999px;padding:10px 20px;font-weight:900">استلم</button></div>'
+    +'<button id="qzcRewardsClose" style="background:#fff;color:#111827;border:0;border-radius:999px;padding:10px 22px;font-weight:900;margin-top:8px">إغلاق ✕</button></div>';
+    document.body.appendChild(box);
+    function apiBase(){var h=location.hostname;return (h.indexOf("qamarzuna-test-app")>=0||h.indexOf("qamarzuna5009")>=0)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev";}
+    function tok(){return (window.QamarzunaPi&&window.QamarzunaPi.apiToken&&window.QamarzunaPi.apiToken())||"";}
+    function fmt(ms){if(ms<=0)return"جاهزة للاستلام ✅";var s2=Math.ceil(ms/1000),h=Math.floor(s2/3600),m=Math.floor(s2%3600/60),ss=s2%60;return "باقي "+h+":"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0");}
+    function refresh(){
+      var lt=+localStorage.getItem("qzc_login_day")||0, bt=+localStorage.getItem("qzc_browse")||0;
+      var lLeft=lt+86400000-Date.now(), bLeft=bt+600000-Date.now();
+      document.getElementById("qzcLoginTimer").textContent=fmt(lLeft);
+      document.getElementById("qzcBrowseTimer").textContent=fmt(bLeft);
+      document.getElementById("qzcLoginClaim").disabled=lLeft>0;
+      document.getElementById("qzcBrowseClaim").disabled=bLeft>0;
+      document.getElementById("qzcLoginClaim").style.opacity=lLeft>0?.45:1;
+      document.getElementById("qzcBrowseClaim").style.opacity=bLeft>0?.45:1;
+      var t=tok(); if(t)fetch(apiBase()+"/api/qzc/wallet",{headers:{Authorization:"Bearer "+t}}).then(function(r){return r.json()}).then(function(d){document.getElementById("qzcBal").textContent="🌙 الرصيد: "+(d.qzc||0)+" QZC";}).catch(function(){});
+    }
+    function claim(kind,key){
+      var t=tok(); if(!t){alert("سجل دخول Pi الأول");return;}
+      fetch(apiBase()+"/api/qzc/daily",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify({kind:kind})})
+      .then(function(r){return r.json()}).then(function(d){if(d.points){localStorage.setItem(key,Date.now());alert("🌙 كسبت +"+d.points+" QZC\nرصيدك "+d.qzc);}refresh();}).catch(function(){alert("حصل خطأ، جرب تاني");});
+    }
+    btn.onclick=function(){box.style.display="block";refresh();};
+    document.getElementById("qzcRewardsClose").onclick=function(){box.style.display="none";};
+    document.getElementById("qzcLoginClaim").onclick=function(){claim("login","qzc_login_day");};
+    document.getElementById("qzcBrowseClaim").onclick=function(){claim("browse","qzc_browse");};
+    setInterval(function(){if(box.style.display!=="none")refresh();},1000);
     })();</script></body>
 </html>
