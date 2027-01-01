@@ -9197,16 +9197,16 @@ document.addEventListener("click",function(e){
     boardEl.appendChild(ghost);
     var step=from,count=0;
     var badge=document.createElement("div");
-    badge.style.cssText="position:absolute;left:50%;top:-14px;transform:translateX(-50%);background:#111827;color:#facc15;border:2px solid #facc15;border-radius:999px;min-width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;z-index:61";
+    badge.style.cssText="position:absolute;left:50%;top:-14px;transform:translateX(-50%);background:#111827;color:#facc15;border:2px solid #facc15;border-radius:999px;min-width:38px;height:28px;padding:0 8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;z-index:61";
     ghost.appendChild(badge);
     function place(v){var co=coordFor(p,v,t);ghost.style.left=((co[1]+0.5)/15*100)+"%";ghost.style.top=((co[0]+0.5)/15*100)+"%";}
     place(step);
     var iv=setInterval(function(){
-      step++;count++;badge.textContent=count;place(step);
+      step++;count++;badge.textContent=count+"/"+(to-from);place(step);
       ghost.style.transform="translate(-50%,-78%) scale(1.12)";
       setTimeout(function(){ghost.style.transform="translate(-50%,-62%) scale(1)";},120);
       if(step>=to){clearInterval(iv);setTimeout(function(){ghost.remove();done();},260);}
-    },260);
+    },420);
   }
   function showDiceForAll(n){
     if(!n)return;setDice(n);
