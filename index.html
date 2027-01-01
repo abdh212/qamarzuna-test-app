@@ -9293,6 +9293,7 @@ document.addEventListener("click",function(e){
       }).join(""):"")+
       (d.host?"<br><small>انت المضيف: تقدر تكتم أو تسمح لأي متفرج من أزرار 🔇 🔊</small>":"");
     overlay.querySelector("#ludoStart").style.display=(d.host&&d.status==="waiting")?"":"none";
+    var sb=overlay.querySelector("#ludoStart");if(sb){sb.style.fontSize="22px";sb.style.padding="16px 42px";overlay.querySelector("#ludoRoomInfo").insertAdjacentElement("afterend",sb);}
     ["#ludoCreate","#ludoRandom","#ludoJoin","#ludoSpectate","#ludoCode","#ludoRoomName"].forEach(function(sel){var el=overlay.querySelector(sel);if(el)el.style.display="none";});
     overlay.querySelector("#ludoMic").style.display="";
     var copyBtn=overlay.querySelector("#ludoCopyCode");
@@ -9775,6 +9776,7 @@ document.addEventListener("click",function(e){
       }).join(""):"")+
       (d.host?"<br><small>انت المضيف: تقدر تكتم أو تسمح لأي متفرج من أزرار 🔇 🔊</small>":"");
     overlay.querySelector("#domStart").style.display=(d.host&&d.status==="waiting")?"":"none";
+    var sb=overlay.querySelector("#domStart");if(sb){sb.style.fontSize="22px";sb.style.padding="16px 42px";overlay.querySelector("#domRoomInfo").insertAdjacentElement("afterend",sb);}
     ["#domCreate","#domRandom","#domJoin","#domSpectate","#domCode","#domRoomName"].forEach(function(sel){var el=overlay.querySelector(sel);if(el)el.style.display="none";});
     var cp=overlay.querySelector("#domCopy");
     if(cp)cp.onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(d.code).then(function(){cp.textContent="✅ اتنسخ "+d.code});else prompt("انسخ الكود:",d.code)};
@@ -10152,6 +10154,7 @@ document.addEventListener("click",function(e){
       ' <small>📻 '+(101.1+pl.color*1.2).toFixed(1)+'</small></span>';
     }).join("")+(d.status==="waiting"?(d.host?"<br>ابعت الكود لصحابك، ولما يدخلوا اضغط ابدأ.":"<br>مستني المضيف يبدأ…"):"");
     overlay.querySelector("#jackStart").style.display=(d.host&&d.status==="waiting")?"":"none";
+    var sb=overlay.querySelector("#jackStart");if(sb){sb.style.fontSize="22px";sb.style.padding="16px 42px";overlay.querySelector("#jackRoomInfo").insertAdjacentElement("afterend",sb);}
     ["#jackCreate","#jackRandom","#jackJoin","#jackSpectate","#jackCode","#jackRoomName"].forEach(function(sel){var el=overlay.querySelector(sel);if(el)el.style.display="none";});
     var cp=overlay.querySelector("#jackCopy");
     if(cp)cp.onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(d.code).then(function(){cp.textContent="✅ اتنسخ "+d.code});else prompt("انسخ الكود:",d.code)};
