@@ -9268,42 +9268,6 @@ document.addEventListener("click",function(e){
   }
   var lastRoomEvent="";
 
-  var autoOn=true,autoTimer=null,autoKey="";
-  function scheduleAuto(){
-    var b=overlay&&overlay.querySelector("#domAuto");
-    if(b){b.textContent=autoOn?"🤖 أوتوماتيك: شغال — اضغط للإيقاف":"⏸️ الأوتوماتيك واقف — اضغط للتشغيل";
-      b.onclick=function(){autoOn=!autoOn;autoKey="";if(autoTimer)clearTimeout(autoTimer);render();};}
-    if(autoTimer)clearTimeout(autoTimer);
-    if(!autoOn||!state||state.over||state.turn!==myColor())return;
-    var key=(room?room.code:"solo")+"-"+state.turn+"-"+state.chain.length+"-"+state.hands[myColor()].length;
-    if(key===autoKey)return;autoKey=key;
-    autoTimer=setTimeout(function(){
-      if(!autoOn||state.over||state.turn!==myColor())return;
-      var idx=state.hands[myColor()].findIndex(canPlay);
-      if(idx>=0)playTile(idx);
-      else overlay.querySelector("#domPass").click();
-    },10000);
-  }
-
-  var autoOn=true,autoTimer=null,autoKey="";
-  function scheduleAuto(){
-    var b=overlay&&overlay.querySelector("#jackAuto");
-    if(b){b.textContent=autoOn?"🤖 أوتوماتيك: شغال — اضغط للإيقاف":"⏸️ الأوتوماتيك واقف — اضغط للتشغيل";
-      b.onclick=function(){autoOn=!autoOn;autoKey="";if(autoTimer)clearTimeout(autoTimer);render();};}
-    if(autoTimer)clearTimeout(autoTimer);
-    if(!autoOn||!state||state.over||state.turn!==myColor())return;
-    var key=(room?room.code:"solo")+"-"+state.turn+"-"+state.tokens.flat().join(",")+"-"+state.hands[myColor()].join(",");
-    if(key===autoKey)return;autoKey=key;
-    autoTimer=setTimeout(function(){
-      if(!autoOn||state.over||state.turn!==myColor())return;
-      var mc=myColor(),best=null;
-      state.hands[mc].forEach(function(card,ci){for(var t=0;t<4;t++)if(canMove(mc,t,card)){
-        var score=state.tokens[mc][t]+card;if(state.tokens[mc][t]<0)score+=30;
-        if(!best||score>best.score)best={ci:ci,t:t,score:score};}});
-      if(best){selectedCard=best.ci;playToken(best.t);}
-      else overlay.querySelector("#jackPass").click();
-    },10000);
-  }
   function applyRoom(d){
     var prev=room&&state?JSON.parse(JSON.stringify(state.tokens)):null;
     var isNewEvent=d.state&&d.state.event&&d.state.event!==lastRoomEvent;
@@ -9774,6 +9738,23 @@ document.addEventListener("click",function(e){
     state.over=true;state.event="الطاولة اتقفلت! المراكز بأقل نقط فاضلة.";
     showCelebration(playerName(state.ranks[0]),1);render();
   }
+  var autoOn=true,autoTimer=null,autoKey="";
+  function scheduleAuto(){
+    var b=overlay&&overlay.querySelector("#domAuto");
+    if(b){b.textContent=autoOn?"🤖 أوتوماتيك: شغال — اضغط للإيقاف":"⏸️ الأوتوماتيك واقف — اضغط للتشغيل";
+      b.onclick=function(){autoOn=!autoOn;autoKey="";if(autoTimer)clearTimeout(autoTimer);render();};}
+    if(autoTimer)clearTimeout(autoTimer);
+    if(!autoOn||!state||state.over||state.turn!==myColor())return;
+    var key=(room?room.code:"solo")+"-"+state.turn+"-"+state.chain.length+"-"+state.hands[myColor()].length;
+    if(key===autoKey)return;autoKey=key;
+    autoTimer=setTimeout(function(){
+      if(!autoOn||state.over||state.turn!==myColor())return;
+      var idx=state.hands[myColor()].findIndex(canPlay);
+      if(idx>=0)playTile(idx);
+      else overlay.querySelector("#domPass").click();
+    },10000);
+  }
+
   function applyRoom(d){
     var prevRanks=state&&state.ranks?state.ranks.length:0;
     room=d;state=d.state;state.over=d.status==="finished";
@@ -10135,6 +10116,25 @@ document.addEventListener("click",function(e){
     state.hands[p].splice(best.ci,1);applyMove(p,best.t,best.card);drawCard(p);
     if(finishCheck(p)){render();return;}
     nextTurn();
+  }
+  var autoOn=true,autoTimer=null,autoKey="";
+  function scheduleAuto(){
+    var b=overlay&&overlay.querySelector("#jackAuto");
+    if(b){b.textContent=autoOn?"🤖 أوتوماتيك: شغال — اضغط للإيقاف":"⏸️ الأوتوماتيك واقف — اضغط للتشغيل";
+      b.onclick=function(){autoOn=!autoOn;autoKey="";if(autoTimer)clearTimeout(autoTimer);render();};}
+    if(autoTimer)clearTimeout(autoTimer);
+    if(!autoOn||!state||state.over||state.turn!==myColor())return;
+    var key=(room?room.code:"solo")+"-"+state.turn+"-"+state.tokens.flat().join(",")+"-"+state.hands[myColor()].join(",");
+    if(key===autoKey)return;autoKey=key;
+    autoTimer=setTimeout(function(){
+      if(!autoOn||state.over||state.turn!==myColor())return;
+      var mc=myColor(),best=null;
+      state.hands[mc].forEach(function(card,ci){for(var t=0;t<4;t++)if(canMove(mc,t,card)){
+        var score=state.tokens[mc][t]+card;if(state.tokens[mc][t]<0)score+=30;
+        if(!best||score>best.score)best={ci:ci,t:t,score:score};}});
+      if(best){selectedCard=best.ci;playToken(best.t);}
+      else overlay.querySelector("#jackPass").click();
+    },10000);
   }
   function applyRoom(d){
     var prevRanks=state&&state.ranks?state.ranks.length:0;
