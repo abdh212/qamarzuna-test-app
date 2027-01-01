@@ -9080,10 +9080,10 @@ document.addEventListener("click",function(e){
       msgEl.innerHTML=(state.event?esc(state.event)+"<br>":"")+
         (room.status==="waiting"?"مستنيين صحابك يدخلوا بالكود…":
          room.status==="finished"?"خلصت اللعبة 🏆":
-         mine?(state.dice?"جبت "+state.dice+" — الحجر بيتحرك…":"دورك! اضغط النرد 🎲"):"دور "+esc(playerName(state.turn))+"…");
+         mine?(state.dice?(state.movable&&state.movable.length>1?"جبت "+state.dice+" — اختار الحجر اللي عايز تلعبه 👆":"جبت "+state.dice+" — الحجر بيتحرك…"):"دورك! اضغط النرد 🎲"):"دور "+esc(playerName(state.turn))+"…");
       diceBtn.disabled=room.status!=="playing"||!mine||!!state.dice;
       if(state.lastDice)setDice(state.lastDice);
-      if(mine&&state.dice&&state.movable&&state.movable.length){
+      if(mine&&state.dice&&state.movable&&state.movable.length===1){
         var mk=room.code+"-"+state.turn+"-"+state.dice+"-"+state.movable.join(",");
         if(window.__ludoAutoMoveKey!==mk){window.__ludoAutoMoveKey=mk;
           (function(tok,code){setTimeout(function(){
@@ -9148,6 +9148,8 @@ document.addEventListener("click",function(e){
       msgEl.innerHTML=NAMES[state.turn]+" جاب "+state.dice+" ومفيش حركة ممكنة.";
       state.busy=true;
       setTimeout(function(){state.busy=false;nextTurn(false);},900);
+    }else if(state.turn===0&&state.movable.length>1){
+      msgEl.innerHTML="جبت "+state.dice+" — اختار الحجر اللي عايز تلعبه 👆";
     }else{
       state.busy=true;
       setTimeout(function(){state.busy=false;botMove();},650);
