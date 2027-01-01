@@ -10508,5 +10508,8 @@ document.addEventListener("click",function(e){
   document.body.appendChild(b);refresh();setInterval(refresh,2000);
 })();
 </script>
-</body>
+<!--QZ-DAILY--><script>(function(){function claim(kind,key,mins){try{var last=+localStorage.getItem(key)||0;if(Date.now()-last<mins*60000)return;localStorage.setItem(key,Date.now());var sess=localStorage.getItem("qamarzuna_session")||localStorage.getItem("session");if(!sess)return;var h=location.hostname;var api=(h.indexOf("qamarzuna-test-app")>=0||h.indexOf("qamarzuna5009")>=0)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev";fetch(api+"/api/qzc/daily",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+sess},body:JSON.stringify({kind:kind})}).then(function(r){return r.json()}).then(function(d){if(d&&d.points){var n=document.createElement("div");n.textContent="🌙 +"+d.points+" QZC مكافأة "+(kind==="login"?"دخول يومي":"تصفح")+" • رصيدك "+d.qzc;n.style.cssText="position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:999999;background:#065f46;color:#fff;padding:10px 16px;border-radius:999px;font-weight:900;box-shadow:0 12px 30px rgba(0,0,0,.45)";document.body.appendChild(n);setTimeout(function(){n.remove()},4500);}}).catch(function(){});}catch(e){}}
+    setTimeout(function(){claim("login","qzc_login_day",1440);},4000);
+    setInterval(function(){try{var d=new Date().toISOString().slice(0,10);var k="qzc_browse_count_"+d;var c=+localStorage.getItem(k)||0;if(c>=6)return;var last=+localStorage.getItem("qzc_browse")||0;if(Date.now()-last>=600000)localStorage.setItem(k,c+1);}catch(e){}claim("browse","qzc_browse",10);},60000);
+    })();</script></body>
 </html>
