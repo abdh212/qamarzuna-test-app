@@ -10548,5 +10548,18 @@ document.addEventListener("click",function(e){
     document.getElementById("qzcLoginClaim").onclick=function(){claim("login","qzc_login_day");};
     document.getElementById("qzcBrowseClaim").onclick=function(){claim("browse","qzc_browse");};
     setInterval(function(){if(box.style.display!=="none")refresh();var home=document.querySelector('.nav-btn[data-go="home"]');btn.style.display=(home&&home.classList.contains("on"))?"":"none";},500);
+    })();</script><!--QZ-ACTION-REWARDS--><script>(function(){
+    function base(){var h=location.hostname;return (h.indexOf("qamarzuna-test-app")>=0||h.indexOf("qamarzuna5009")>=0)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev";}
+    function award(action){
+      var tok=(window.QamarzunaPi&&window.QamarzunaPi.apiToken&&window.QamarzunaPi.apiToken())||"";if(!tok)return;
+      fetch(base()+"/api/qzc/action",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({action:action})})
+      .then(function(r){return r.json()}).then(function(d){if(d.points){var n=document.createElement("div");n.textContent="🌙 +"+d.points+" QZC • رصيدك "+d.qzc;n.style.cssText="position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:999999;background:#065f46;color:#fff;padding:10px 16px;border-radius:999px;font-weight:900;box-shadow:0 12px 30px rgba(0,0,0,.45)";document.body.appendChild(n);setTimeout(function(){n.remove()},4000);}}).catch(function(){});
+    }
+    document.addEventListener("click",function(e){
+      var el=e.target.closest("button,a");if(!el)return;var txt=(el.textContent||"").trim();
+      if(/انشر إعلان|نشر إعلان|إعلان خدمة|نشر الخدمة/.test(txt))setTimeout(function(){award("ad")},1500);
+      else if(/⭐|★|تقييم/.test(txt))award("rating");
+      else if(/👍|❤️|إعجاب|أعجبني|حب/.test(txt))award("like");
+    },true);
     })();</script></body>
 </html>
