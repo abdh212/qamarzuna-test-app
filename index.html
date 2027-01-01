@@ -9541,5 +9541,294 @@ document.addEventListener("click",function(e){
   wire("card-jackaro",function(card){return card.querySelector("[data-lobby-game]")||card.querySelector("button");});
 })();
 </script>
+<script>
+(function(){
+  var API=(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
+  function api(path,method,body){return window.QamarzunaPi.signIn().then(function(){return fetch(API+path,{method:method||"GET",headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.QamarzunaPi.apiToken()},body:body?JSON.stringify(body):undefined})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error((d.error&&d.error.message)||("HTTP "+r.status));return d})})}
+  function esc(v){return String(v==null?"":v).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  var overlay,room=null,pollTimer=null,state=null;
+  var voice={on:false,stream:null,peers:{},lastId:0};
+  function tiles(){var t=[];for(var i=0;i<=6;i++)for(var j=i;j<=6;j++)t.push([i,j]);return t}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+  function newSolo(){
+    var deck=shuffle(tiles());
+    state={hands:[deck.slice(0,7),deck.slice(7,14),deck.slice(14,21),deck.slice(21,28)],chain:[],turn:0,ranks:[],passes:0,over:false,event:"دورك! اختر قطعة",active:[0,1,2,3]};
+    room=null;render();
+  }
+  function ends(){if(!state.chain.length)return null;return[state.chain[0][0],state.chain[state.chain.length-1][1]]}
+  function canPlay(t){var e=ends();return !e||t[0]===e[0]||t[1]===e[0]||t[0]===e[1]||t[1]===e[1]}
+  function pips(n){var map={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};var h="";for(var i=0;i<9;i++)h+='<span style="width:7px;height:7px;border-radius:50%;background:'+(map[n].indexOf(i)>=0?"#111827":"transparent")+'"></span>';return '<span style="display:grid;grid-template-columns:repeat(3,7px);gap:2px;justify-content:center">'+h+'</span>'}
+  function tileHtml(t,small){return '<span style="display:inline-flex;flex-direction:column;gap:3px;background:linear-gradient(145deg,#ffffff,#e5e7eb);border:2px solid #9ca3af;border-radius:10px;padding:'+(small?"4px 6px":"7px 10px")+';box-shadow:0 5px 12px rgba(0,0,0,.35);margin:3px">'+pips(t[0])+'<span style="height:2px;background:#9ca3af"></span>'+pips(t[1])+'</span>'}
+  function myColor(){return room?room.myColor:0}
+  function playerName(c){if(room){var p=room.players.filter(function(x){return x.color===c})[0];if(p)return p.username}return c===0?"انت":"كمبيوتر "+c}
+  function showCelebration(name,rank){
+    var medals=["🏆","🥈","🥉","🎖️"];var c=document.createElement("div");
+    c.style.cssText="position:fixed;inset:0;z-index:100010;background:rgba(10,8,40,.72);display:flex;align-items:center;justify-content:center;padding:20px";
+    var conf="";var em=["🎉","🎊","⭐","🌹","✨"];
+    for(var i=0;i<36;i++)conf+='<span style="position:absolute;left:'+Math.random()*96+'%;top:-30px;font-size:'+(20+Math.random()*22)+'px;animation:domConfetti '+(2.2+Math.random()*2)+'s linear '+(Math.random()*.8)+'s forwards">'+em[i%em.length]+'</span>';
+    c.innerHTML='<style>@keyframes domConfetti{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}</style>'+conf+
+    '<div style="background:linear-gradient(160deg,#f59e0b,#facc15);color:#111827;border-radius:28px;padding:30px 34px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6)"><div style="font-size:76px">'+medals[rank-1]+'</div><div style="font-size:30px;font-weight:900">'+esc(name)+'</div><div style="font-size:21px;font-weight:800">المركز '+(rank===1?"الأول":rank===2?"الثاني":rank===3?"الثالث":"الرابع")+' 🎉</div><button style="margin-top:18px;background:#111827;color:#facc15;border:0;border-radius:999px;padding:13px 36px;font-weight:900">تمام</button></div>';
+    document.body.appendChild(c);c.querySelector("button").onclick=function(){c.remove()};
+    setTimeout(function(){if(c.parentNode)c.remove()},6000);
+  }
+  function render(){
+    if(!overlay||!state)return;
+    var chain=overlay.querySelector("#domChain"),hand=overlay.querySelector("#domHand"),msg=overlay.querySelector("#domMsg"),opp=overlay.querySelector("#domOpp");
+    chain.innerHTML=state.chain.length?state.chain.map(function(t){return tileHtml(t,true)}).join(""):'<span style="opacity:.85">لسه مفيش قطع على الطاولة</span>';
+    var mc=myColor();
+    opp.innerHTML=state.active.filter(function(c){return c!==mc}).map(function(c){
+      return '<span style="background:rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;margin:2px;display:inline-block">'+esc(playerName(c))+' 🁢×'+state.hands[c].length+(state.ranks.indexOf(c)>=0?" 🏆"+(state.ranks.indexOf(c)+1):"")+'</span>';
+    }).join("");
+    var myTurn=state.turn===mc&&!state.over&&state.ranks.indexOf(mc)<0;
+    hand.innerHTML=state.hands[mc].map(function(t,i){
+      var ok=myTurn&&canPlay(t);
+      return '<button data-tile="'+i+'" '+(ok?"":"disabled")+' style="background:transparent;border:0;padding:0;cursor:'+(ok?"pointer":"default")+';opacity:'+(ok?1:.55)+';'+(ok?"outline:3px solid #facc15;border-radius:12px":"")+'">'+tileHtml(t,false)+'</button>';
+    }).join("")||'<span>خلصت قطعك 🎉</span>';
+    hand.querySelectorAll("[data-tile]").forEach(function(b){b.onclick=function(){playTile(Number(b.getAttribute("data-tile")))}});
+    msg.innerHTML=esc(state.event||"")+(state.over?"<br>🏁 المراكز: "+state.ranks.map(function(c,i){return (i+1)+"- "+esc(playerName(c))}).join(" • "):"");
+    overlay.querySelector("#domPass").style.display=(myTurn&&!state.hands[mc].some(canPlay))?"":"none";
+  }
+  function finishCheck(p){
+    if(state.hands[p].length===0&&state.ranks.indexOf(p)<0){
+      state.ranks.push(p);showCelebration(playerName(p),state.ranks.length);
+      if(state.ranks.length>=state.active.length-1){
+        var last=state.active.filter(function(c){return state.ranks.indexOf(c)<0})[0];
+        if(last!==undefined)state.ranks.push(last);
+        state.over=true;state.event="خلصت اللعبة!";render();return true;
+      }
+      state.event=playerName(p)+" وصل بالمركز "+state.ranks.length+"! واللعب مكمل للباقيين.";
+    }
+    return false;
+  }
+  function nextTurn(){
+    if(state.over)return;
+    do{state.turn=(state.turn+1)%4}while(state.active.indexOf(state.turn)<0||state.ranks.indexOf(state.turn)>=0);
+    state.event="دور "+playerName(state.turn);
+    render();
+    if(!room&&state.turn!==0)setTimeout(botTurn,800);
+  }
+  function place(p,t){
+    var e=ends();
+    if(!e)state.chain.push(t);
+    else if(t[1]===e[0])state.chain.unshift(t);
+    else if(t[0]===e[0])state.chain.unshift([t[1],t[0]]);
+    else if(t[0]===e[1])state.chain.push(t);
+    else if(t[1]===e[1])state.chain.push([t[1],t[0]]);
+    state.passes=0;
+  }
+  function playTile(i){
+    if(room){api("/api/games/domino/rooms/"+room.code+"/move","POST",{token:i}).then(applyRoom).catch(function(e){alert(e.message)});return;}
+    var t=state.hands[0][i];if(!canPlay(t))return;
+    state.hands[0].splice(i,1);place(0,t);
+    if(finishCheck(0)){render();return;}
+    nextTurn();
+  }
+  function botTurn(){
+    if(state.over||room)return;
+    var p=state.turn,hand=state.hands[p];
+    var idx=hand.findIndex(canPlay);
+    if(idx<0){state.passes++;state.event=playerName(p)+" عدّى الدور";
+      if(state.passes>=state.active.length){blocked();return;}
+      nextTurn();return;}
+    var t=hand.splice(idx,1)[0];place(p,t);
+    if(finishCheck(p)){render();return;}
+    nextTurn();
+  }
+  function blocked(){
+    var remaining=state.active.filter(function(c){return state.ranks.indexOf(c)<0});
+    remaining.sort(function(a,b){return state.hands[a].reduce(function(s,t){return s+t[0]+t[1]},0)-state.hands[b].reduce(function(s,t){return s+t[0]+t[1]},0)});
+    remaining.forEach(function(c){state.ranks.push(c)});
+    state.over=true;state.event="الطاولة اتقفلت! المراكز بأقل نقط فاضلة.";
+    showCelebration(playerName(state.ranks[0]),1);render();
+  }
+  function applyRoom(d){
+    var prevRanks=state&&state.ranks?state.ranks.length:0;
+    room=d;state=d.state;state.over=d.status==="finished";
+    var info=overlay.querySelector("#domRoomInfo");
+    var dots=["🔴","🟢","🟡","🔵"];
+    info.innerHTML="<b style='font-size:19px'>"+esc((d.state&&d.state.name)||"رواد دومينو باي")+"</b><br>كود الغرفة: <b style='font-size:24px;letter-spacing:3px'>"+esc(d.code)+"</b> "+
+    "<button id='domCopy' style='background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:8px 16px;font-weight:900'>📋 انسخ الكود</button><br>"+
+    d.players.map(function(pl){
+      var photo=(window.__domPhotos||{})[pl.username];
+      var avatar='<span data-davatar="'+esc(pl.username)+'" style="display:inline-flex;width:42px;height:42px;border-radius:50%;overflow:hidden;vertical-align:middle;align-items:center;justify-content:center;background:rgba(255,255,255,.2);border:2px solid #facc15;font-size:19px;margin-inline-end:6px">'+(photo?'<img src="'+photo+'" style="width:100%;height:100%;object-fit:cover">':'📷')+'</span>';
+      return '<span style="display:inline-block;background:rgba(255,255,255,.14);border-radius:999px;padding:5px 10px;margin:2px">'+avatar+dots[pl.color]+" "+esc(pl.username)+(pl.color===d.myColor?' (انت) <button data-dcamera="1" style="border:0;background:#facc15;border-radius:999px;padding:4px 10px;font-weight:900">📷 صورتك</button>':' <button data-dgift="'+esc(pl.username)+'" style="border:0;background:transparent;font-size:17px">🌹</button> <button data-dfriend="'+esc(pl.username)+'" style="border:0;background:#22c55e;color:#052e16;border-radius:999px;padding:4px 10px;font-weight:900">➕ صديق</button>')+
+      ' <small>📻 '+(101.1+pl.color*1.2).toFixed(1)+'</small></span>';
+    }).join("")+(d.status==="waiting"?(d.host?"<br>ابعت الكود لصحابك، ولما يدخلوا اضغط ابدأ.":"<br>مستني المضيف يبدأ…"):"");
+    overlay.querySelector("#domStart").style.display=(d.host&&d.status==="waiting")?"":"none";
+    var cp=overlay.querySelector("#domCopy");
+    if(cp)cp.onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(d.code).then(function(){cp.textContent="✅ اتنسخ "+d.code});else prompt("انسخ الكود:",d.code)};
+    wirePanel(d);
+    render();
+    if(state.ranks&&state.ranks.length>prevRanks&&d.status!=="waiting"){
+      var c=state.ranks[state.ranks.length-1];showCelebration(playerName(c),state.ranks.length);
+    }
+  }
+  function wirePanel(d){
+    var cam=overlay.querySelector("[data-dcamera]");
+    if(cam)cam.onclick=function(){
+      var inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.capture="user";
+      inp.onchange=function(){var f=inp.files&&inp.files[0];if(!f)return;var img=new Image();
+        img.onload=function(){var cv=document.createElement("canvas");cv.width=240;cv.height=240;var side=Math.min(img.width,img.height);
+          cv.getContext("2d").drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,240,240);
+          var data=cv.toDataURL("image/jpeg",0.72);var me=d.players.filter(function(x){return x.color===d.myColor})[0];
+          if(!window.__domPhotos)window.__domPhotos={};
+          if(me){window.__domPhotos[me.username]=data;overlay.querySelectorAll("[data-davatar]").forEach(function(a){if(a.getAttribute("data-davatar")===me.username)a.innerHTML='<img src="'+data+'" style="width:100%;height:100%;object-fit:cover">';});}
+          voiceSend("photo",null,{photo:data});};img.src=URL.createObjectURL(f);};
+      inp.click();
+    };
+    overlay.querySelectorAll("[data-dgift]").forEach(function(b){b.onclick=function(){
+      var gifts=["🌹","🎁","❤️","⭐","🌸"];var g=gifts[Math.floor(Math.random()*gifts.length)];
+      voiceSend("gift",b.getAttribute("data-dgift"),{gift:g});showGift(g,"بعت "+g+" لـ "+b.getAttribute("data-dgift"));};});
+    overlay.querySelectorAll("[data-dfriend]").forEach(function(b){b.onclick=function(){
+      var name=b.getAttribute("data-dfriend");var fr=[];
+      try{fr=JSON.parse(localStorage.getItem("qamarzunaFriends")||"[]")}catch(e){}
+      if(fr.indexOf(name)<0)fr.push(name);
+      try{localStorage.setItem("qamarzunaFriends",JSON.stringify(fr))}catch(e){}
+      b.textContent="✅ صديقك";renderFriends();voiceSend("dm",name,{text:"👋 أضفتك صديق عندي في قمرزونا"});};});
+    renderFriends();
+    var send=overlay.querySelector("#domDmSend");
+    if(send)send.onclick=function(){
+      var inp=overlay.querySelector("#domDmInput");var text=inp.value.trim();if(!text)return;
+      var others=d.players.filter(function(x){return x.color!==d.myColor});
+      if(!others.length){alert("لسه مفيش صاحب معاك في الغرفة");return;}
+      var to=others[0].username;var box=overlay.querySelector("#domDmMsgs");
+      if(box){box.innerHTML+='<div><b>انت ← '+esc(to)+':</b> '+esc(text)+'</div>';box.scrollTop=box.scrollHeight;}
+      inp.value="";voiceSend("dm",to,{text:text});
+    };
+  }
+  function renderFriends(){
+    var box=overlay.querySelector("#domFriends");if(!box)return;var fr=[];
+    try{fr=JSON.parse(localStorage.getItem("qamarzunaFriends")||"[]")}catch(e){}
+    box.innerHTML=fr.length?"👥 أصحابك: "+fr.map(function(n){return '<span style="background:rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;margin:2px;display:inline-block">'+esc(n)+'</span>'}).join(""):"";
+  }
+  function showGift(g,text){
+    var layer=document.createElement("div");layer.style.cssText="position:fixed;inset:0;z-index:100012;pointer-events:none;overflow:hidden";
+    layer.innerHTML='<div style="position:absolute;left:50%;top:16%;transform:translateX(-50%);background:rgba(30,27,75,.92);color:#fff;padding:12px 22px;border-radius:999px;font-weight:900">'+esc(text)+'</div>';
+    for(var i=0;i<18;i++){var el=document.createElement("div");el.textContent=g;
+      el.style.cssText="position:absolute;bottom:-40px;left:"+(Math.random()*96)+"%;font-size:"+(26+Math.random()*26)+"px;transition:all "+(1.6+Math.random())+"s ease-out";
+      layer.appendChild(el);(function(e){requestAnimationFrame(function(){e.style.bottom=(55+Math.random()*40)+"%";e.style.opacity="0";});})(el);}
+    document.body.appendChild(layer);setTimeout(function(){layer.remove()},2800);
+  }
+  function voiceSend(type,to,payload){if(!room)return Promise.resolve();return api("/api/games/domino/rooms/"+room.code+"/voice","POST",{type:type,to:to||null,payload:payload||{}}).catch(function(){});}
+  function voiceInfo(t){var e=overlay.querySelector("#domVoiceInfo");if(e)e.textContent=t;}
+  function voicePeer(name){
+    if(voice.peers[name])return voice.peers[name];
+    var pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+    voice.peers[name]=pc;
+    if(voice.stream)voice.stream.getTracks().forEach(function(tr){pc.addTrack(tr,voice.stream)});
+    pc.onicecandidate=function(e){if(e.candidate)voiceSend("ice",name,{candidate:e.candidate})};
+    pc.ontrack=function(e){
+      var stream=e.streams[0];
+      if(stream.getVideoTracks().length){
+        var box=overlay.querySelector("#domVideos");var v=document.getElementById("dom-video-"+name);
+        if(!v&&box){var wrap=document.createElement("div");wrap.style.cssText="text-align:center";
+          wrap.innerHTML='<video id="dom-video-'+name+'" autoplay playsinline style="width:130px;height:130px;object-fit:cover;border-radius:18px;border:3px solid #facc15;background:#000"></video><div style="font-size:13px;font-weight:800">'+esc(name)+'</div>';
+          box.appendChild(wrap);v=wrap.querySelector("video");}
+        if(v){v.srcObject=stream;v.play().catch(function(){});}
+      }
+      var a=document.getElementById("dom-audio-"+name);
+      if(!a){a=document.createElement("audio");a.id="dom-audio-"+name;a.autoplay=true;a.playsInline=true;document.body.appendChild(a);}
+      a.srcObject=stream;a.play().catch(function(){});voiceInfo("🎙️ الصوت شغال مع "+name);
+    };
+    return pc;
+  }
+  function voiceHandle(sig){
+    if(sig.type==="gift"){showGift(sig.payload.gift||"🌹",sig.from_username+" بعتلك "+(sig.payload.gift||"🌹"));return;}
+    if(sig.type==="dm"&&sig.payload.text){var box=overlay.querySelector("#domDmMsgs");
+      if(box){box.innerHTML+='<div><b>'+esc(sig.from_username)+' ← انت:</b> '+esc(sig.payload.text)+'</div>';box.scrollTop=box.scrollHeight;}
+      var pn=overlay.querySelector("#domPanel");if(pn)pn.style.display="";return;}
+    if(sig.type==="photo"&&sig.payload.photo){if(!window.__domPhotos)window.__domPhotos={};window.__domPhotos[sig.from_username]=sig.payload.photo;
+      overlay.querySelectorAll("[data-davatar]").forEach(function(a){if(a.getAttribute("data-davatar")===sig.from_username)a.innerHTML='<img src="'+sig.payload.photo+'" style="width:100%;height:100%;object-fit:cover">';});return;}
+    if(!voice.on)return;var from=sig.from_username;
+    if(sig.type==="hello"){var pc=voicePeer(from);pc.createOffer().then(function(o){return pc.setLocalDescription(o)}).then(function(){voiceSend("offer",from,{sdp:pc.localDescription})}).catch(function(){});}
+    else if(sig.type==="offer"){var pc2=voicePeer(from);pc2.setRemoteDescription(new RTCSessionDescription(sig.payload.sdp)).then(function(){return pc2.createAnswer()}).then(function(a){return pc2.setLocalDescription(a)}).then(function(){voiceSend("answer",from,{sdp:pc2.localDescription})}).catch(function(){});}
+    else if(sig.type==="answer"){var pc3=voice.peers[from];if(pc3)pc3.setRemoteDescription(new RTCSessionDescription(sig.payload.sdp)).catch(function(){});}
+    else if(sig.type==="ice"){var pc4=voice.peers[from];if(pc4&&sig.payload.candidate)pc4.addIceCandidate(new RTCIceCandidate(sig.payload.candidate)).catch(function(){});}
+    else if(sig.type==="bye"){if(voice.peers[from]){voice.peers[from].close();delete voice.peers[from];}voiceInfo(from+" قفل المايك");}
+  }
+  function voicePoll(){if(!room)return;api("/api/games/domino/rooms/"+room.code+"/voice?since="+voice.lastId).then(function(d){voice.lastId=d.lastId;(d.signals||[]).forEach(voiceHandle)}).catch(function(){});}
+  function voiceToggle(video){
+    var btn=overlay.querySelector("#domMic"),cam=overlay.querySelector("#domCam");
+    if(voice.on){voice.on=false;voiceSend("bye",null,{});
+      Object.keys(voice.peers).forEach(function(k){voice.peers[k].close()});voice.peers={};
+      if(voice.stream)voice.stream.getTracks().forEach(function(t){t.stop()});voice.stream=null;
+      btn.textContent="🎙️ صوت بس";cam.textContent="📹 كاميرا مباشر";
+      overlay.querySelector("#domVideos").innerHTML="";voiceInfo("المايك والكاميرا مقفولين");return;}
+    if(!room){alert("ادخل غرفة الأول");return;}
+    navigator.mediaDevices.getUserMedia(video?{audio:true,video:{facingMode:"user",width:{ideal:480},height:{ideal:480}}}:{audio:true}).then(function(stream){
+      voice.stream=stream;voice.on=true;voice.lastId=0;
+      btn.textContent="🔇 اقفل المايك";cam.textContent=video?"📹 الكاميرا شغالة — اقفل":"📹 كاميرا مباشر";
+      if(video){var box=overlay.querySelector("#domVideos");
+        if(box&&!document.getElementById("dom-video-me")){var wrap=document.createElement("div");wrap.style.cssText="text-align:center";
+          wrap.innerHTML='<video id="dom-video-me" autoplay playsinline muted style="width:130px;height:130px;object-fit:cover;border-radius:18px;border:3px solid #22c55e;background:#000"></video><div style="font-size:13px;font-weight:800">انت 📹</div>';
+          box.appendChild(wrap);var mv=wrap.querySelector("video");mv.srcObject=stream;mv.play().catch(function(){});}}
+      voiceInfo(video?"📹 كاميرتك شغالة مباشر…":"🎙️ مايكك شغال…");
+      voiceSend("hello",null,{});voicePoll();
+    }).catch(function(){alert("لازم توافق على إذن المايك والكاميرا")});
+  }
+  function startPoll(){stopPoll();pollTimer=setInterval(function(){if(!room||overlay.style.display==="none")return;
+    api("/api/games/domino/rooms/"+room.code).then(applyRoom).catch(function(){});voicePoll();},2000);}
+  function stopPoll(){if(pollTimer){clearInterval(pollTimer);pollTimer=null}}
+  function open(){
+    if(!overlay){
+      overlay=document.createElement("div");
+      overlay.style.cssText="position:fixed;inset:0;z-index:100001;background:linear-gradient(180deg,#052e22,#0b463c);overflow:auto;padding:6px;color:#fff";
+      overlay.innerHTML='<div style="max-width:min(98vw,640px);margin:0 auto">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">🁢 دومينو قمرزونا</h2>'+
+      '<button id="domClose" style="background:#fff;color:#052e22;border:0;border-radius:999px;padding:9px 18px;font-weight:900">✕ إغلاق</button></div>'+
+      '<button id="domPanelBtn" title="الغرفة والمايك" style="position:fixed;left:14px;top:70px;z-index:100003;width:58px;height:58px;border-radius:50%;border:3px solid #facc15;background:linear-gradient(145deg,#059669,#052e22);color:#fff;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55);touch-action:none;cursor:grab">👥</button>'+
+      '<div id="domPanel" style="display:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:100002;width:min(92vw,420px);background:rgba(5,46,34,.97);border:2px solid #facc15;border-radius:20px;padding:14px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)">'+
+      '<input id="domRoomName" value="رواد دومينو باي" maxlength="60" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:170px;margin:3px">'+
+      '<button id="domCreate" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">👥 اعمل غرفة لصحابك</button>'+
+      '<button id="domRandom" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 24px;font-weight:900;margin:3px">🎲 صديق عشوائي</button>'+
+      '<input id="domCode" placeholder="كود الغرفة" maxlength="8" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:120px;text-transform:uppercase">'+
+      '<button id="domJoin" style="background:#fff;color:#052e22;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">ادخل الغرفة</button>'+
+      '<div id="domRoomInfo" style="margin-top:8px;line-height:1.7"></div>'+
+      '<button id="domMic" style="background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">🎙️ صوت بس</button>'+
+      '<button id="domCam" style="background:#dc2626;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">📹 كاميرا مباشر</button>'+
+      '<div id="domVideos" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px"></div>'+
+      '<div id="domVoiceInfo" style="margin-top:6px;font-size:14px"></div>'+
+      '<div id="domFriends" style="margin-top:10px;font-size:14px"></div>'+
+      '<div style="margin-top:10px;background:rgba(255,255,255,.1);border-radius:16px;padding:10px"><div style="font-weight:900;margin-bottom:6px">💬 محادثة خاصة</div>'+
+      '<div id="domDmMsgs" style="max-height:150px;overflow:auto;text-align:right;font-size:14px;line-height:1.7;margin-bottom:8px"></div>'+
+      '<input id="domDmInput" placeholder="اكتب رسالة خاصة…" maxlength="300" style="padding:11px;border-radius:999px;border:0;width:65%;font-weight:700"> '+
+      '<button id="domDmSend" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 18px;font-weight:900">ابعت</button></div>'+
+      '<button id="domStart" style="display:none;background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 28px;font-weight:900;margin-top:8px">▶ ابدأ اللعبة</button></div>'+
+      '<div id="domOpp" style="text-align:center;margin-bottom:8px"></div>'+
+      '<div style="background:radial-gradient(circle at 50% 40%,#0e7a5f,#064e3b);border:9px solid #7c4a21;outline:3px solid #d9a441;border-radius:20px;min-height:300px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.6)"><div id="domChain" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;min-height:260px"></div></div>'+
+      '<div id="domMsg" style="text-align:center;font-size:16px;margin:14px 0;min-height:48px"></div>'+
+      '<div style="text-align:center;font-weight:900;margin-bottom:6px">قطعك — المضيئة تقدر تلعبها</div>'+
+      '<div id="domHand" style="display:flex;flex-wrap:wrap;justify-content:center"></div>'+
+      '<div style="display:flex;gap:12px;justify-content:center;margin:14px 0 30px">'+
+      '<button id="domPass" style="display:none;background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:14px 30px;font-size:17px;font-weight:900">عدّي الدور</button>'+
+      '<button id="domAgain" style="background:#fff;color:#052e22;border:0;border-radius:999px;padding:14px 22px;font-weight:900">لعبة جديدة</button></div></div>';
+      document.body.appendChild(overlay);
+      overlay.querySelector("#domClose").onclick=function(){overlay.style.display="none";stopPoll();};
+      overlay.querySelector("#domCreate").onclick=function(){api("/api/games/domino/rooms","POST",{name:overlay.querySelector("#domRoomName").value}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش نعمل غرفة: "+e.message)})};
+      overlay.querySelector("#domRandom").onclick=function(){api("/api/games/domino/rooms/random","POST",{}).then(function(d){applyRoom(d);startPoll();
+        overlay.querySelector("#domRoomInfo").insertAdjacentHTML("beforeend",d.status==="waiting"?"<br>⏳ مستني صديق عشوائي يدخل… أول ما يدخل اللعبة هتبدأ لوحدها.":"<br>🎉 لقيت صديق! اللعبة بدأت.");}).catch(function(e){alert(e.message)})};
+      overlay.querySelector("#domJoin").onclick=function(){var code=overlay.querySelector("#domCode").value.trim().toUpperCase();if(!code){alert("اكتب كود الغرفة");return}
+        api("/api/games/domino/rooms/join","POST",{code:code}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش ندخل: "+e.message)})};
+      overlay.querySelector("#domMic").onclick=function(){voiceToggle(false)};
+      overlay.querySelector("#domCam").onclick=function(){voiceToggle(!voice.on)};
+      overlay.querySelector("#domStart").onclick=function(){
+        if(room&&room.players&&room.players.length<2){stopPoll();overlay.querySelector("#domRoomInfo").innerHTML="بتلعب لوحدك ضد الكمبيوتر 🤖";overlay.querySelector("#domStart").style.display="none";newSolo();return;}
+        if(room)api("/api/games/domino/rooms/"+room.code+"/start","POST",{}).then(applyRoom).catch(function(e){alert(e.message)});};
+      overlay.querySelector("#domAgain").onclick=function(){room=null;stopPoll();overlay.querySelector("#domRoomInfo").innerHTML="";newSolo();};
+      overlay.querySelector("#domPass").onclick=function(){
+        if(room){api("/api/games/domino/rooms/"+room.code+"/pass","POST",{}).then(applyRoom).catch(function(e){alert(e.message)});return;}
+        state.passes++;if(state.passes>=state.active.length){blocked();return;}nextTurn();};
+      (function(){var pb=overlay.querySelector("#domPanelBtn"),pn=overlay.querySelector("#domPanel"),moved=false,sx,sy,ox,oy;
+        pb.addEventListener("pointerdown",function(e){moved=false;sx=e.clientX;sy=e.clientY;var r=pb.getBoundingClientRect();ox=r.left;oy=r.top;pb.setPointerCapture(e.pointerId)});
+        pb.addEventListener("pointermove",function(e){if(sx==null)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(moved){pb.style.left=Math.max(4,Math.min(innerWidth-62,ox+dx))+"px";pb.style.top=Math.max(4,Math.min(innerHeight-62,oy+dy))+"px"}});
+        pb.addEventListener("pointerup",function(){sx=null;if(!moved)pn.style.display=pn.style.display==="none"?"":"none"});})();
+    }
+    overlay.style.display="";
+    if(!room)newSolo();else{startPoll();render();}
+  }
+  var card=document.getElementById("card-domino");
+  if(card){var art=card.querySelector(".game-art");if(art)art.onclick=open;}
+})();
+</script>
 </body>
 </html>
