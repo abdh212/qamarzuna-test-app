@@ -9639,6 +9639,27 @@ document.addEventListener("click",function(e){
         }
         overlay.style.display="none";stopPoll();
       };
+      var dmOpen0=overlay.querySelector("#ludoDmOpen");
+      if(dmOpen0)dmOpen0.onclick=function(){
+        if(!room){alert("اعمل غرفة لصحابك الأول أو ادخل بكود، وبعدين افتح الدردشة 💬");return;}
+        var old=document.getElementById("ludoChatPage");if(old)old.remove();
+        var page=document.createElement("div");page.id="ludoChatPage";
+        page.style.cssText="position:fixed;inset:0;z-index:100040;background:#1e1b4b;color:#fff;display:flex;flex-direction:column;padding:16px;box-sizing:border-box;width:100vw";
+        page.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:22px">💬 الدردشة</b><button id="ludoChatClose" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:10px 22px;font-weight:900">✕ إغلاق</button></div><div id="ludoChatMsgs" style="flex:1;overflow:auto;background:rgba(255,255,255,.1);border-radius:18px;padding:14px;text-align:right;line-height:1.9"></div><div style="display:flex;gap:8px;margin-top:12px"><input id="ludoChatInput" placeholder="اكتب رسالتك…" maxlength="300" style="flex:1;min-width:0;width:60%;padding:16px;border-radius:999px;border:0;font-weight:700;font-size:17px;box-sizing:border-box"><button id="ludoChatSend" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:16px 24px;font-weight:900;flex-shrink:0">إرسال ✈️</button></div>';
+        document.body.appendChild(page);
+        var src=overlay.querySelector("#ludoDmMsgs"),dst=page.querySelector("#ludoChatMsgs");
+        function sync(){if(src&&dst){dst.innerHTML=src.innerHTML;dst.scrollTop=dst.scrollHeight;}}
+        sync();var iv=setInterval(sync,1000);
+        page.querySelector("#ludoChatClose").onclick=function(){clearInterval(iv);page.remove();};
+        page.querySelector("#ludoChatSend").onclick=function(){
+          var inp=page.querySelector("#ludoChatInput"),oldInp=overlay.querySelector("#ludoDmInput"),oldSend=overlay.querySelector("#ludoDmSend");
+          if(!inp.value.trim())return;
+          if(oldInp)oldInp.value=inp.value;
+          inp.value="";
+          if(oldSend)oldSend.click();
+          setTimeout(sync,600);
+        };
+      };
       overlay.querySelector("#ludoCreate").onclick=function(){api("/api/games/ludo/rooms","POST",{name:overlay.querySelector("#ludoRoomName").value}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش نعمل غرفة: "+e.message)})};
       overlay.querySelector("#ludoSpectate").onclick=function(){var code=overlay.querySelector("#ludoCode").value.trim().toUpperCase();if(!code){alert("اكتب كود الغرفة");return}
         api("/api/games/ludo/rooms/"+code+"/spectate","POST",{}).then(function(d){applyRoom(d);startPoll();alert("دخلت متفرج 👀 شجع من خانة التشجيع");}).catch(function(e){alert("ما قدرناش ندخل: "+e.message)})};
