@@ -10541,7 +10541,7 @@ document.addEventListener("click",function(e){
     function claim(kind,key){
       var t=tok(); if(!t){alert("سجل دخول Pi الأول");return;}
       fetch(apiBase()+"/api/qzc/daily",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify({kind:kind})})
-      .then(function(r){return r.json()}).then(function(d){if(d.points){localStorage.setItem(key,Date.now());alert("🌙 كسبت +"+d.points+" QZC\nرصيدك "+d.qzc);}refresh();}).catch(function(){alert("حصل خطأ، جرب تاني");});
+      .then(function(r){return r.json()}).then(function(d){if(d.points){localStorage.setItem(key,Date.now());alert("🌙 كسبت +"+d.points+" QZC\nرصيدك "+d.qzc);document.querySelectorAll("*").forEach(function(el){if(el.children.length===0&&/QZC/.test(el.textContent)&&/رصيد|المحفظة/.test(el.textContent))el.textContent="🌙 الرصيد: "+d.qzc+" QZC";});}refresh();}).catch(function(){alert("حصل خطأ، جرب تاني");});
     }
     btn.onclick=function(){box.style.display="block";refresh();};
     document.getElementById("qzcRewardsClose").onclick=function(){box.style.display="none";};
