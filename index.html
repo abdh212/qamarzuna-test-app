@@ -10583,7 +10583,7 @@ document.addEventListener("click",function(e){
       window.QamarzunaPi.signIn().then(function(){var tok=(window.QamarzunaPi&&window.QamarzunaPi.apiToken&&window.QamarzunaPi.apiToken())||"";if(!tok){alert("سجل دخول Pi الأول");return;}
       var h=location.hostname;var base=(h.indexOf("qamarzuna-test-app")>=0||h.indexOf("qamarzuna5009")>=0)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev";
       fetch(base+"/api/qzc/action",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({action:"guide"})})
-      .then(function(r){return r.json()}).then(function(d){alert("🌙 كسبت +"+(d.points||15)+" QZC\nرصيدك "+d.qzc);box.style.display="none";}).catch(function(){alert("حصل خطأ، جرب تاني");});}).catch(function(){alert("سجل دخول Pi الأول");});
+      .then(function(r){return r.json()}).then(function(d){alert(d.qzc!==undefined?("🌙 كسبت +"+d.points+" QZC\nرصيدك "+d.qzc):("خطأ: "+JSON.stringify(d)));box.style.display="none";}).catch(function(){alert("حصل خطأ، جرب تاني");});}).catch(function(){alert("سجل دخول Pi الأول");});
     };
     setInterval(function(){var home=document.querySelector('.nav-btn[data-go="home"]');btn.style.display=(home&&home.classList.contains("on"))?"":"none";},500);
     })();</script></body>
