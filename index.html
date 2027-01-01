@@ -10391,5 +10391,31 @@ document.addEventListener("click",function(e){
   document.body.appendChild(panel);document.body.appendChild(tg);
 })();
 </script>
+<script>
+(function(){
+  var b=document.createElement("button");b.textContent="🌙 محفظة QZC";
+  b.style.cssText="position:fixed;left:14px;bottom:190px;z-index:100010;background:linear-gradient(135deg,#facc15,#b45309);color:#451a03;border:2px solid #fff7cc;border-radius:999px;padding:12px 18px;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.4)";
+  b.onclick=function(){
+    var old=document.getElementById("qzcWallet");if(old)old.remove();
+    var m=document.createElement("div");m.id="qzcWallet";
+    m.style.cssText="position:fixed;inset:0;z-index:100030;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:18px";
+    m.innerHTML='<div style="background:linear-gradient(160deg,#2e1065,#1e1b4b);border:2px solid #facc15;border-radius:28px;padding:26px;width:min(92vw,380px);text-align:center;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.7)">'+
+    '<div style="font-size:64px">🌙</div><div style="font-size:24px;font-weight:900">محفظة QZC</div>'+
+    '<div style="opacity:.85;margin:6px 0">نقاط قمرزونا الخاصة بيك</div>'+
+    '<div id="qzcBalance" style="font-size:42px;font-weight:900;color:#facc15;margin:14px 0">… QZC</div>'+
+    '<button disabled style="background:#475569;color:#e2e8f0;border:0;border-radius:999px;padding:14px 24px;font-weight:900;width:100%;opacity:.8">🔒 التحويل لمحفظة Pi — قريباً</button>'+
+    '<div style="font-size:13px;opacity:.8;margin-top:10px">فيما بعد: تحويل QZC لمحفظة Pi واستخدامها كتوكن في البيع والشراء</div>'+
+    '<button id="qzcClose" style="margin-top:16px;background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:12px 34px;font-weight:900">إغلاق</button></div>';
+    document.body.appendChild(m);
+    m.querySelector("#qzcClose").onclick=function(){m.remove()};
+    var base=(location.hostname.indexOf("test")>-1||location.hostname.indexOf("qamarzuna5009")>-1)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev";
+    var tok=localStorage.getItem("qamarzuna_session")||localStorage.getItem("session")||"";
+    fetch(base+"/api/qzc/wallet",{headers:tok?{Authorization:"Bearer "+tok}:{}}).then(function(r){return r.json()}).then(function(d){
+      var e=document.getElementById("qzcBalance");if(e)e.textContent=(d.qzc||0)+" QZC";
+    }).catch(function(){var e=document.getElementById("qzcBalance");if(e)e.textContent="0 QZC";});
+  };
+  document.body.appendChild(b);
+})();
+</script>
 </body>
 </html>
