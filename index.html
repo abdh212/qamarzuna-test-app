@@ -3381,6 +3381,7 @@ document.addEventListener("click",function(e){
     <button class="nav-btn" data-go="pimall"><svg><use href="#i-store"/></svg>مول Pi</button>
     <button class="nav-btn" data-go="services"><svg><use href="#i-services"/></svg>الخدمات</button>
     <button class="nav-btn" data-go="games"><svg><use href="#i-game"/></svg>الألعاب</button>
+    <button class="nav-btn" id="qzcNavBtn" type="button"><span style="font-size:22px;line-height:1">🌙</span>المحفظة</button>
   </div>
 </nav>
 
@@ -10394,7 +10395,7 @@ document.addEventListener("click",function(e){
 <script>
 (function(){
   var b=document.createElement("button");b.textContent="🌙 محفظة QZC";
-  b.style.cssText="position:fixed;left:14px;bottom:190px;z-index:100010;background:linear-gradient(135deg,#facc15,#b45309);color:#451a03;border:2px solid #fff7cc;border-radius:999px;padding:12px 18px;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.4)";
+  b.style.cssText="display:none;position:fixed;left:14px;bottom:190px;z-index:100010;background:linear-gradient(135deg,#facc15,#b45309);color:#451a03;border:2px solid #fff7cc;border-radius:999px;padding:12px 18px;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.4)";
   b.onclick=function(){
     var old=document.getElementById("qzcWallet");if(old)old.remove();
     var m=document.createElement("div");m.id="qzcWallet";
@@ -10414,7 +10415,7 @@ document.addEventListener("click",function(e){
       var e=document.getElementById("qzcBalance");if(e)e.textContent=(d.qzc||0)+" QZC";
     }).catch(function(){var e=document.getElementById("qzcBalance");if(e)e.textContent="0 QZC";});
   };
-  document.body.appendChild(b);
+  document.body.appendChild(b);var nb=document.getElementById("qzcNavBtn");if(nb)nb.onclick=function(){b.click()};
 })();
 </script>
 </body>
