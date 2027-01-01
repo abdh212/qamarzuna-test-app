@@ -9244,7 +9244,9 @@ document.addEventListener("click",function(e){
       "<button id='ludoCopyCode' style='background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:8px 16px;font-weight:900'>📋 انسخ الكود</button><br>"+
       d.players.map(function(pl){
         var freq=(101.1+pl.color*1.2).toFixed(1);
-        return '<span style="display:inline-block;background:rgba(255,255,255,.14);border-radius:999px;padding:5px 10px;margin:2px">'+dots[pl.color]+" "+esc(pl.username)+(pl.color===d.myColor?" (انت)":"")+
+        var photo=(window.__ludoPhotos||{})[pl.username];
+        var avatar='<span data-avatar="'+esc(pl.username)+'" style="display:inline-flex;width:42px;height:42px;border-radius:50%;overflow:hidden;vertical-align:middle;align-items:center;justify-content:center;background:rgba(255,255,255,.2);border:2px solid #facc15;font-size:19px;margin-inline-end:6px">'+(photo?'<img src="'+photo+'" style="width:100%;height:100%;object-fit:cover">':'📷')+'</span>';
+        return '<span style="display:inline-block;background:rgba(255,255,255,.14);border-radius:999px;padding:5px 10px;margin:2px">'+avatar+dots[pl.color]+" "+esc(pl.username)+(pl.color===d.myColor?' (انت) <button data-camera="1" style="border:0;background:#facc15;border-radius:999px;padding:4px 10px;font-weight:900;cursor:pointer">📷 صورتك</button>':"")+
         ' <small>📻 '+freq+'</small>'+
         (pl.color!==d.myColor?' <button data-gift="'+esc(pl.username)+'" style="border:0;background:transparent;font-size:17px;cursor:pointer" title="ابعت وردة">🌹</button>':'')+'</span>';
       }).join("")+
@@ -9258,6 +9260,27 @@ document.addEventListener("click",function(e){
       function done(){copyBtn.textContent="✅ اتنسخ "+code;setTimeout(function(){copyBtn.textContent="📋 انسخ الكود";},2500);}
       if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(done).catch(function(){prompt("انسخ الكود:",code);});}
       else prompt("انسخ الكود:",code);
+    };
+    var camBtn=overlay.querySelector("[data-camera]");
+    if(camBtn)camBtn.onclick=function(){
+      var inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.capture="user";
+      inp.onchange=function(){
+        var f=inp.files&&inp.files[0];if(!f)return;
+        var img=new Image();img.onload=function(){
+          var cv=document.createElement("canvas");var sz=240;cv.width=sz;cv.height=sz;
+          var side=Math.min(img.width,img.height);
+          cv.getContext("2d").drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,sz,sz);
+          var data=cv.toDataURL("image/jpeg",0.72);
+          var me=d.players.filter(function(x){return x.color===d.myColor})[0];
+          if(!window.__ludoPhotos)window.__ludoPhotos={};
+          if(me){window.__ludoPhotos[me.username]=data;
+            overlay.querySelectorAll("[data-avatar]").forEach(function(a){if(a.getAttribute("data-avatar")===me.username)a.innerHTML='<img src="'+data+'" style="width:100%;height:100%;object-fit:cover">';});
+          }
+          voiceSend("photo",null,{photo:data});
+          URL.revokeObjectURL(img.src);
+        };img.src=URL.createObjectURL(f);
+      };
+      inp.click();
     };
     overlay.querySelectorAll("[data-gift]").forEach(function(b){
       b.onclick=function(){
@@ -9303,9 +9326,18 @@ document.addEventListener("click",function(e){
     if(voice.stream)voice.stream.getTracks().forEach(function(tr){pc.addTrack(tr,voice.stream);});
     pc.onicecandidate=function(e){if(e.candidate)voiceSend("ice",name,{candidate:e.candidate});};
     pc.ontrack=function(e){
+      var stream=e.streams[0];
+      if(stream.getVideoTracks().length){
+        var box=overlay.querySelector("#ludoVideos");
+        var v=document.getElementById("voice-video-"+name);
+        if(!v&&box){var wrap=document.createElement("div");wrap.style.cssText="text-align:center";
+          wrap.innerHTML='<video id="voice-video-'+name+'" autoplay playsinline style="width:130px;height:130px;object-fit:cover;border-radius:18px;border:3px solid #facc15;background:#000"></video><div style="font-size:13px;font-weight:800">'+esc(name)+'</div>';
+          box.appendChild(wrap);v=wrap.querySelector("video");}
+        if(v){v.srcObject=stream;v.play().catch(function(){});}
+      }
       var a=document.getElementById("voice-audio-"+name);
       if(!a){a=document.createElement("audio");a.id="voice-audio-"+name;a.autoplay=true;a.playsInline=true;document.body.appendChild(a);}
-      a.srcObject=e.streams[0];a.play().catch(function(){});
+      a.srcObject=stream;a.play().catch(function(){});
       voiceInfo("🎙️ الصوت شغال مع "+name);
     };
     pc.onconnectionstatechange=function(){if(pc.connectionState==="connected")voiceInfo("🎙️ متصل صوتياً بـ "+name);};
@@ -9335,6 +9367,8 @@ document.addEventListener("click",function(e){
   }
   function voiceHandle(sig){
     if(sig.type==="gift"){showGift(sig.payload.gift||"🌹",sig.from_username+" بعتلك "+(sig.payload.gift||"🌹"));return;}
+    if(sig.type==="photo"&&sig.payload.photo){if(!window.__ludoPhotos)window.__ludoPhotos={};window.__ludoPhotos[sig.from_username]=sig.payload.photo;
+      overlay.querySelectorAll("[data-avatar]").forEach(function(a){if(a.getAttribute("data-avatar")===sig.from_username)a.innerHTML='<img src="'+sig.payload.photo+'" style="width:100%;height:100%;object-fit:cover">';});return;}
     if(!voice.on)return;
     var from=sig.from_username;
     if(sig.type==="hello"){voiceOffer(from);}
@@ -9364,7 +9398,7 @@ document.addEventListener("click",function(e){
       (d.signals||[]).forEach(voiceHandle);
     }).catch(function(){});
   }
-  function voiceToggle(){
+  function voiceToggle(video){
     var btn=overlay.querySelector("#ludoMic");
     if(voice.on){
       voice.on=false;
@@ -9374,19 +9408,25 @@ document.addEventListener("click",function(e){
       if(voice.stream)voice.stream.getTracks().forEach(function(t){t.stop();});
       voice.stream=null;
       if(voice.timer)clearInterval(voice.timer);
-      btn.textContent="🎙️ شغّل المايك";voiceInfo("المايك مقفول");
+      btn.textContent="🎙️ صوت بس";var cb=overlay.querySelector("#ludoCam");if(cb)cb.textContent="📹 كاميرا مباشر";
+      var vb=overlay.querySelector("#ludoVideos");if(vb)vb.innerHTML="";voiceInfo("المايك والكاميرا مقفولين");
       return;
     }
     if(!room){alert("ادخل غرفة الأول");return;}
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("المتصفح ده مش بيدعم المايك");return;}
-    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    navigator.mediaDevices.getUserMedia(video?{audio:true,video:{facingMode:"user",width:{ideal:480},height:{ideal:480}}}:{audio:true}).then(function(stream){
       voice.stream=stream;voice.on=true;voice.lastId=0;
       btn.textContent="🔇 اقفل المايك";
-      voiceInfo("🎙️ مايكك شغال، مستني صحابك يشغلوا مايكهم…");
+      var camBtn2=overlay.querySelector("#ludoCam");if(camBtn2)camBtn2.textContent=video?"📹 الكاميرا شغالة — اقفل":"📹 كاميرا مباشر";
+      if(video){var box2=overlay.querySelector("#ludoVideos");if(box2&&!document.getElementById("voice-video-me")){
+        var wrap2=document.createElement("div");wrap2.style.cssText="text-align:center";
+        wrap2.innerHTML='<video id="voice-video-me" autoplay playsinline muted style="width:130px;height:130px;object-fit:cover;border-radius:18px;border:3px solid #22c55e;background:#000"></video><div style="font-size:13px;font-weight:800">انت 📹</div>';
+        box2.appendChild(wrap2);var mv=wrap2.querySelector("video");mv.srcObject=stream;mv.play().catch(function(){});}}
+      voiceInfo(video?"📹 كاميرتك شغالة مباشر، مستني صحابك…":"🎙️ مايكك شغال، مستني صحابك يشغلوا مايكهم…");
       voiceSend("hello",null,{});
       voicePoll();
       voice.timer=setInterval(voicePoll,1500);
-    }).catch(function(){alert("لازم توافق على إذن المايك عشان الصوت يشتغل");});
+    }).catch(function(){alert("لازم توافق على إذن المايك والكاميرا عشان يشتغلوا");});
   }
   function open(){
     if(!overlay){
@@ -9403,7 +9443,7 @@ document.addEventListener("click",function(e){
       '<input id="ludoCode" placeholder="كود الغرفة" maxlength="8" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:120px;text-transform:uppercase">'+
       '<button id="ludoJoin" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">ادخل الغرفة</button>'+
       '<div id="ludoRoomInfo" style="margin-top:8px;line-height:1.7"></div>'+
-      '<button id="ludoMic" style="background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:12px 26px;font-weight:900;margin-top:8px">🎙️ شغّل المايك</button>'+
+      '<button id="ludoMic" style="background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">🎙️ صوت بس</button>'+'<button id="ludoCam" style="background:#dc2626;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">📹 كاميرا مباشر</button>'+'<div id="ludoVideos" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px"></div>'+
       '<div id="ludoVoiceInfo" style="margin-top:6px;font-size:14px"></div>'+
       '<button id="ludoStart" style="display:none;background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 28px;font-weight:900;margin-top:8px">▶ ابدأ اللعبة</button>'+
       '</div>'+
@@ -9422,7 +9462,8 @@ document.addEventListener("click",function(e){
       overlay.querySelector("#ludoClose").onclick=function(){overlay.style.display="none";stopPoll();};
       overlay.querySelector("#ludoCreate").onclick=function(){api("/api/games/ludo/rooms","POST",{name:overlay.querySelector("#ludoRoomName").value}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش نعمل غرفة: "+e.message)})};
       overlay.querySelector("#ludoJoin").onclick=function(){var code=overlay.querySelector("#ludoCode").value.trim().toUpperCase();if(!code){alert("اكتب كود الغرفة");return}api("/api/games/ludo/rooms/join","POST",{code:code}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش ندخل: "+e.message)})};
-      overlay.querySelector("#ludoMic").onclick=voiceToggle;
+      overlay.querySelector("#ludoMic").onclick=function(){voiceToggle(false)};
+      overlay.querySelector("#ludoCam").onclick=function(){if(voice.on){voiceToggle(false);}else{voiceToggle(true);}};
       (function(){var pb=overlay.querySelector("#ludoPanelBtn"),pn=overlay.querySelector("#ludoPanel"),moved=false,sx,sy,ox,oy;
       pb.addEventListener("pointerdown",function(e){moved=false;sx=e.clientX;sy=e.clientY;var r=pb.getBoundingClientRect();ox=r.left;oy=r.top;pb.setPointerCapture(e.pointerId)});
       pb.addEventListener("pointermove",function(e){if(sx==null)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(moved){pb.style.left=Math.max(4,Math.min(innerWidth-62,ox+dx))+"px";pb.style.top=Math.max(4,Math.min(innerHeight-62,oy+dy))+"px"}});
