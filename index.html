@@ -9260,6 +9260,7 @@ document.addEventListener("click",function(e){
       if(state.ranks.indexOf(p)<0)state.ranks.push(p);
       var rank=state.ranks.length;
       showCelebration(p===0?"انت":NAMES[p],rank);
+      if(p===0&&!state.qzcAwarded){state.qzcAwarded=true;api("/api/qzc/award-solo","POST",{rank:rank}).then(function(d){if(d.points)msgEl.innerHTML="🌙 كسبت +"+d.points+" QZC! رصيدك "+d.qzc;}).catch(function(){});}
       if(state.ranks.length>=3){
         var last=[0,1,2,3].filter(function(x){return state.ranks.indexOf(x)<0})[0];
         state.ranks.push(last);state.over=true;render();
