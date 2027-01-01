@@ -9444,7 +9444,7 @@ document.addEventListener("click",function(e){
   function voiceSend(type,to,payload){if(!room)return Promise.resolve();return api("/api/games/ludo/rooms/"+room.code+"/voice","POST",{type:type,to:to||null,payload:payload||{}}).catch(function(){});}
   function voicePeer(name){
     if(voice.peers[name])return voice.peers[name];
-    var pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+    var pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"}]});
     voice.peers[name]=pc;
     if(voice.stream)voice.stream.getTracks().forEach(function(tr){pc.addTrack(tr,voice.stream);});
     pc.onicecandidate=function(e){if(e.candidate)voiceSend("ice",name,{candidate:e.candidate});};
@@ -9904,7 +9904,7 @@ document.addEventListener("click",function(e){
   function voiceInfo(t){var e=overlay.querySelector("#domVoiceInfo");if(e)e.textContent=t;}
   function voicePeer(name){
     if(voice.peers[name])return voice.peers[name];
-    var pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+    var pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"}]});
     voice.peers[name]=pc;
     if(voice.stream)voice.stream.getTracks().forEach(function(tr){pc.addTrack(tr,voice.stream)});
     pc.onicecandidate=function(e){if(e.candidate)voiceSend("ice",name,{candidate:e.candidate})};
@@ -10268,7 +10268,7 @@ document.addEventListener("click",function(e){
   function voiceInfo(t){var e=overlay.querySelector("#jackVoiceInfo");if(e)e.textContent=t;}
   function voicePeer(name){
     if(voice.peers[name])return voice.peers[name];
-    var pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+    var pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"}]});
     voice.peers[name]=pc;
     if(voice.stream)voice.stream.getTracks().forEach(function(tr){pc.addTrack(tr,voice.stream)});
     pc.onicecandidate=function(e){if(e.candidate)voiceSend("ice",name,{candidate:e.candidate})};
