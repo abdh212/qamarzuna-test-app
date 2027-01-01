@@ -8272,6 +8272,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
   });
 })();
 </script>
+<button id="shareFab" type="button" aria-label="مشاركة قمرزونا مع الأصدقاء" title="شارك مع صحابك" style="position:fixed;left:18px;bottom:172px;z-index:1200;width:62px;height:62px;border:0;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;font-size:27px;box-shadow:0 10px 28px rgba(0,0,0,.32);display:grid;place-items:center;cursor:pointer">📤<span style="position:absolute;bottom:-18px;font-size:12px;font-weight:800;color:#7c3aed;text-shadow:0 1px 0 #fff">شارك</span></button>
 <button id="supportFab" type="button" data-go="support" aria-label="فتح الدعم" title="الدعم">
 <svg aria-hidden="true"><use href="#i-support"/></svg><span>الدعم</span></button>
 <script>
@@ -10319,6 +10320,18 @@ document.addEventListener("click",function(e){
   }
   var card=document.getElementById("card-jackaro");
   if(card){var art=card.querySelector(".game-art");if(art)art.onclick=open;}
+})();
+</script>
+<script>
+(function(){
+  var b=document.getElementById("shareFab");if(!b)return;
+  b.onclick=function(){
+    var link=location.origin+location.pathname;
+    var text="تعالى جرّب تطبيق قمرزونا على Pi Browser 🌙 تسوق وخدمات وألعاب لودو ودومينو وجاكارو مع صحابك:\n"+link;
+    if(navigator.share){navigator.share({title:"قمرزونا | Qamarzuna",text:text,url:link}).catch(function(){});}
+    else if(navigator.clipboard){navigator.clipboard.writeText(text).then(function(){alert("✅ اتنسخ رابط قمرزونا، الصقه لصحابك في ماسنجر أو واتساب");});}
+    else prompt("انسخ رابط قمرزونا وابعه لصحابك:",text);
+  };
 })();
 </script>
 </body>
