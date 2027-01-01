@@ -2764,7 +2764,7 @@ document.addEventListener("click",function(e){
       <div><h3>أعمال الصيانة والتشطيبات والبناء</h3>
       <p>اختار <b>محافظتك</b> من محافظات مصر كلها، وهتلاقي فنيين صيانة وصنايعية تشطيبات وبناء:
       كهرباء وسباكة وتكييف ونجارة ودهانات ومحارة وسيراميك وبناء.
-      اتواصل مع الفني، أو <b>اطلب عمل وابعت مشكلتك والمطلوب للصيانة</b> من النموذج اللي تحت.
+      اتواصل مع الفني، أو <b>اطلب عمل وإرسال مشكلتك والمطلوب للصيانة</b> من النموذج اللي تحت.
       الفنيين المعروضين دلوقتي <b>أمثلة تجريبية للعرض</b>.</p></div>
       <button class="btn btn-amber btn-sm" id="maintJoinBtn" type="button"><svg><use href="#i-hammer"/></svg> أنا فني / صنايعي — سجّل نفسك</button>
     </div>
@@ -2780,7 +2780,7 @@ document.addEventListener("click",function(e){
     <div class="empty" id="techEmpty" hidden>لسه مفيش فنيين في التخصص ده بالمحافظة دي. جرّب تخصصاً تانياً أو سجّل نفسك كفني.</div>
 
     <div class="maint-box" id="maintFormBox">
-      <h4><svg><use href="#i-send"/></svg> ٣ — اطلب عمل وابعت المشكلة والمطلوب للصيانة</h4>
+      <h4><svg><use href="#i-send"/></svg> ٣ — اطلب عمل وإرسال المشكلة والمطلوب للصيانة</h4>
       <p class="sub">اكتب مشكلتك بالتفصيل والمطلوب عمله، وهنجهّز طلبك للفني. في النموذج التجريبي الطلب بيظهر على جهازك بس ومش بيتبعت لحد.</p>
       <form id="maintForm">
         <div class="form-grid">
@@ -2819,7 +2819,7 @@ document.addEventListener("click",function(e){
         <div class="field"><label for="maintBudget">الميزانية التقريبية (اختياري)</label>
           <input id="maintBudget" type="text" placeholder="مثال: لحد ١٠٠٠ جنيه — سيبها فاضية لو عايز تسعير بعد المعاينة"></div>
         <button class="btn btn-primary" type="submit" style="margin-top:16px;width:100%">
-          <svg><use href="#i-send"/></svg> ابعت طلب العمل والمشكلة (تجريبي)</button>
+          <svg><use href="#i-send"/></svg> إرسال طلب العمل والمشكلة (تجريبي)</button>
       </form>
       <div id="maintReqWrap" hidden>
         <p class="maint-label"><svg><use href="#i-clock"/></svg> طلباتك التجريبية</p>
@@ -4120,7 +4120,7 @@ function aiReply(q){
     return {text:"أهم أرقام الطوارئ في مصر موجودة في أول قسم الخدمات بأزرار اتصال مباشرة: الطوارئ العامة 112، شرطة النجدة 122، الإسعاف 123، والمطافئ 180، وكمان المرور والكهرباء والغاز والمياه والصحة.",
       go:"services",label:"افتح الخدمات وأرقام الطوارئ"};
   if(has("صيان","فني","صنايعي","سباك","كهربائي","تكييف","نجار","دهان","محارة","سيراميك","تشطيب","بناء","محافظ"))
-    return {text:"في زر الخدمات هتلاقي قسم «أعمال الصيانة والتشطيبات والبناء» بمحافظات مصر كلها: اختار محافظتك والتخصص (كهرباء، سباكة، تكييف، نجارة، دهانات، محارة، سيراميك، بناء)، اتواصل مع الفني أو اضغط «اطلب عمل» وابعت مشكلتك والمطلوب للصيانة من النموذج. الفنيين المعروضين أمثلة تجريبية.",
+    return {text:"في زر الخدمات هتلاقي قسم «أعمال الصيانة والتشطيبات والبناء» بمحافظات مصر كلها: اختار محافظتك والتخصص (كهرباء، سباكة، تكييف، نجارة، دهانات، محارة، سيراميك، بناء)، اتواصل مع الفني أو اضغط «اطلب عمل» وإرسال مشكلتك والمطلوب للصيانة من النموذج. الفنيين المعروضين أمثلة تجريبية.",
       go:"services",label:"افتح الصيانة والتشطيبات في الخدمات"};
   if(has("صيدل","عياد","تحاليل","معمل","دكتور","طبيب"))
     return {text:"في قسم الخدمات هتلاقي عيادات وصيدليات ومعامل تحاليل، وتقدر تدخل إعلانك لو بتدوّر على خدمة أو بتعرضها. الإعلانات المعروضة دلوقتي أمثلة تجريبية.",
@@ -4500,12 +4500,12 @@ $("#techGrid").addEventListener("click",function(e){
   var c=e.target.closest("[data-maint-contact]"), o=e.target.closest("[data-maint-order]");
   if(c){
     maintPick(c.getAttribute("data-maint-contact"),c.getAttribute("data-trade"),false);
-    toast("التواصل المباشر مع الفني هيشتغل في النسخة الحقيقية بعد التحقق من الحسابات — املأ طلب العمل تحت وابعت مشكلتك");
+    toast("التواصل المباشر مع الفني هيشتغل في النسخة الحقيقية بعد التحقق من الحسابات — املأ طلب العمل تحت وإرسال مشكلتك");
     $("#maintFormBox").scrollIntoView({behavior:"smooth",block:"start"});
   }
   if(o){
     maintPick(o.getAttribute("data-maint-order"),o.getAttribute("data-trade"),true);
-    toast("اخترت "+o.getAttribute("data-maint-order")+" — اكتب المشكلة والمطلوب وابعت الطلب");
+    toast("اخترت "+o.getAttribute("data-maint-order")+" — اكتب المشكلة والمطلوب وإرسال الطلب");
   }
 });
 var govOpts=maintGovs.map(function(g){return '<option value="'+esc(g)+'">'+esc(g)+'</option>'}).join("");
@@ -4846,7 +4846,7 @@ document.addEventListener("click",function(e){
     var code=sessionCode(key);
     if(key!=="domino")renderLobby();
     openModal("ادعُ صديقاً لجلسة "+gameName,
-      '<p class="sub">ابعت الكود ده لصاحبك، وفي النسخة المنشورة هيدخل بيه على نفس الجلسة كمتفرج، والمضيف يضيفه لمقعد لاعب فاضي لو هو من الأشخاص المعيّنين للعب:</p>'+
+      '<p class="sub">إرسال الكود ده لصاحبك، وفي النسخة المنشورة هيدخل بيه على نفس الجلسة كمتفرج، والمضيف يضيفه لمقعد لاعب فاضي لو هو من الأشخاص المعيّنين للعب:</p>'+
       '<p style="margin:14px 0"><span class="room-code" dir="ltr" style="font-size:19px">'+esc(code)+"</span></p>"+
       '<button class="btn btn-primary" id="inviteCopy">انسخ كود الدعوة</button>');
     $("#inviteCopy").addEventListener("click",function(){
@@ -5080,7 +5080,7 @@ $("#gameLobby").addEventListener("click",function(e){
       seats:["أنت",null,null,null],spectators:["أحمد","سارة","محمود"]});
     lobbyState.joined[game]=0;lobbyState.ready[game]=false;
     lobbyState.status="عملت غرفة "+g.name+" خاصة وأنت المضيف على المقعد الذهبي. "+
-      "ضيف أشخاصاً معيّنين من القائمة لمقاعد اللاعبين، وانقّل المتفرجين لمقعد فاضي، وابعت الكود "+code+" لباقي أصحابك يدخلوا متفرجين.";
+      "ضيف أشخاصاً معيّنين من القائمة لمقاعد اللاعبين، وانقّل المتفرجين لمقعد فاضي، وإرسال الكود "+code+" لباقي أصحابك يدخلوا متفرجين.";
     toast("غرفتك جاهزة وأنت المضيف — الكود "+code);
   }
   else if(act==="copy"){
@@ -5154,14 +5154,14 @@ var socialRooms={
     floor:"المسرح ومقاعد الانتظار",emptyLabel:"انتظار فاضي",specLabel:"جمهور متفرج",seatRole:"في انتظار دوره",
     special:{"ليان":"على المسرح"},
     sub:"أحمد المضيف المتوّج بيقدّم السهرة، وليان على المسرح، وباقي المقاعد للي جاي دورهم في الغنا. الجمهور تحت المقاعد يطلب ويصفّق ويبعت هدايا للي بيغني. دي غرفة أغاني مستقلة، مش شات لعبة.",
-    announcement:"ابعتوا طلباتكم في الشات، والمضيف هيسمّعكم بالدور. الهدايا بتروح للي على المسرح.",
+    announcement:"إرسالوا طلباتكم في الشات، والمضيف هيسمّعكم بالدور. الهدايا بتروح للي على المسرح.",
     elapsed:1530,audience:128,giftPoints:2140,speaking:"ليان",muted:["يوسف"],
     seats:["أحمد","ليان","محمود","سارة","نور","خالد","مريم","يوسف",null,"هبة",null,"عمر",null,"دينا",null],
     spectators:["أنت","رنا","سامي"],applause:12,nowPlaying:"أغنية ترحيب قمرزونا (تجريبية) — بصوت ليان",
     queue:[{title:"أغنية ترحيب قمرزونا (تجريبية)",who:"ليان"},
            {title:"موال على القمر (تجريبي)",who:"محمود"}],
     msgs:[{type:"join",who:"رنا",text:"دخلت غرفة الأغاني"},
-          {who:"أحمد",text:"أهلاً بالجمهور! ابعتوا طلباتكم وهسمعكم بالدور."},
+          {who:"أحمد",text:"أهلاً بالجمهور! إرسالوا طلباتكم وهسمعكم بالدور."},
           {type:"gift",who:"نور",to:"ليان",gift:"نجمة السهرة",points:100},
           {who:"نور",text:"صوت ليان تحفة النهاردة"}],
     reply:"طلبك وصل للمضيف، استنى دورك في القائمة."},
@@ -5349,7 +5349,7 @@ function renderSocial(){
         socialFeedHTML(room)+"</div>"+
       '<form class="live-input" data-social-form>'+
         '<button type="button" class="gift-btn" data-social-action="gift" '+
-          'aria-label="ابعت هدية في الغرفة" title="ابعت هدية">'+icon("i-gift")+"</button>"+
+          'aria-label="إرسال هدية في الغرفة" title="إرسال هدية">'+icon("i-gift")+"</button>"+
         '<input type="text" name="msg" placeholder="اكتب في '+chatLabel+'…" autocomplete="off" '+
           'aria-label="رسالة في '+chatLabel+'">'+
         '<button type="submit" class="round-btn send" aria-label="إرسال في '+chatLabel+'">'+icon("i-send")+"</button>"+
@@ -5382,7 +5382,7 @@ function openGiftModal(recipient){
       '<span class="gift-ico">'+icon("i-gift")+"</span><b>"+esc(g.name)+"</b>"+
       "<small>"+ar(g.points)+" نقطة</small></button>";
   }).join("");
-  openModal("ابعت هدية في الغرفة",
+  openModal("إرسال هدية في الغرفة",
     '<p class="sub">رصيدك التجريبي: <b>'+ar(giftBalance)+' نقطة</b>. '+
     "النقاط دي لتجربة الغرفة بس، مش بتتشري ولا بتتصرف فلوس.</p>"+
     '<div class="field"><label for="giftTo">الهدية رايحة لمين؟</label>'+
@@ -5510,7 +5510,7 @@ var rooms=[
   msgs:[{who:"أحمد",text:"يا جماعة، مين جاي سهرة الغرفة الصوتية النهاردة؟"},
         {who:"سارة",text:"أنا جاية! وهطلب أغنية في غرفة الأغاني بعدها 😄"},
         {who:"محمود",text:"تمام، وأنا داخل مسابقة الليلة كمتفرج أشجعكم."}],
-  replies:["تمام كده! 👌","حلو قوي، متفقين.","هههه ماشي يا بطل","ابعتلي التفاصيل هنا"]},
+  replies:["تمام كده! 👌","حلو قوي، متفقين.","هههه ماشي يا بطل","إرساللي التفاصيل هنا"]},
  {id:"family",name:"غرفة العيلة",sub:"ماما، خالد، نور",color:"#E85D3F",letter:"ع",
   msgs:[{who:"ماما",text:"مين هيعدي عليا بكرة يجيب الطلبات؟"},
         {who:"خالد",text:"أنا يا ماما، بعد الشغل على طول."}],
@@ -6069,7 +6069,7 @@ function searchIndex(){
   maintGovs.forEach(function(g){
     idx.push({sec:"services",secT:"الخدمات",
       title:"فنيين صيانة وصنايعية تشطيبات وبناء — "+g,
-      desc:"كهرباء وسباكة وتكييف ونجارة ودهانات ومحارة وسيراميك وبناء في "+g+"، تواصل واطلب عمل وابعت المشكلة والمطلوب للصيانة.",
+      desc:"كهرباء وسباكة وتكييف ونجارة ودهانات ومحارة وسيراميك وبناء في "+g+"، تواصل واطلب عمل وإرسال المشكلة والمطلوب للصيانة.",
       city:g,price:null,priceT:"أمثلة تجريبية",icon:"i-services",color:"c-green",go:"services"});
   });
   [["دومينو","اللعبة الكلاسيكية مع الأصدقاء: طاولات ثنائية ورباعية ومقاعد ومتفرجون وشات جلسة.","i-domino"],
@@ -9302,10 +9302,10 @@ document.addEventListener("click",function(e){
         var avatar='<span data-avatar="'+esc(pl.username)+'" style="display:inline-flex;width:42px;height:42px;border-radius:50%;overflow:hidden;vertical-align:middle;align-items:center;justify-content:center;background:rgba(255,255,255,.2);border:2px solid #facc15;font-size:19px;margin-inline-end:6px">'+(photo?'<img src="'+photo+'" style="width:100%;height:100%;object-fit:cover">':'📷')+'</span>';
         return '<span style="display:inline-block;background:rgba(255,255,255,.14);border-radius:999px;padding:5px 10px;margin:2px">'+avatar+dots[pl.color]+" "+esc(pl.username)+(pl.color===d.myColor?' (انت) <button data-camera="1" style="border:0;background:#facc15;border-radius:999px;padding:4px 10px;font-weight:900;cursor:pointer">📷 صورتك</button>':"")+
         ' <small>📻 '+freq+'</small>'+
-        (pl.color!==d.myColor?' <button data-gift="'+esc(pl.username)+'" style="border:0;background:transparent;font-size:17px;cursor:pointer" title="ابعت وردة">🌹</button> <button data-addfriend="'+esc(pl.username)+'" style="border:0;background:#22c55e;color:#052e16;border-radius:999px;padding:4px 10px;font-weight:900;cursor:pointer">➕ صديق</button>':'')+'</span>';
+        (pl.color!==d.myColor?' <button data-gift="'+esc(pl.username)+'" style="border:0;background:transparent;font-size:17px;cursor:pointer" title="إرسال وردة">🌹</button> <button data-addfriend="'+esc(pl.username)+'" style="border:0;background:#22c55e;color:#052e16;border-radius:999px;padding:4px 10px;font-weight:900;cursor:pointer">➕ صديق</button>':'')+'</span>';
       }).join("")+
       '<div style="margin-top:6px;font-size:14px">اضغط 🌹 جنب اسم صاحبك تبعتله وردة</div>'+
-      (d.status==="waiting"?(d.host?"<br>ابعت الكود لصحابك، ولما يدخلوا اضغط ابدأ.":"<br>مستني المضيف يبدأ…"):"")+
+      (d.status==="waiting"?(d.host?"<br>إرسال الكود لصحابك، ولما يدخلوا اضغط ابدأ.":"<br>مستني المضيف يبدأ…"):"")+
       ((d.spectators&&d.spectators.length)?"<br>👀 المتفرجون: "+d.spectators.map(function(sp){
         return '<span style="background:rgba(14,165,233,.25);border-radius:999px;padding:4px 10px;margin:2px;display:inline-block">'+esc(sp.username)+
         (d.host?' <button data-ludomute="'+esc(sp.username)+'" style="border:0;background:#dc2626;color:#fff;border-radius:999px;padding:3px 9px;font-weight:900">🔇 اكتم</button> <button data-ludounmute="'+esc(sp.username)+'" style="border:0;background:#22c55e;color:#052e16;border-radius:999px;padding:3px 9px;font-weight:900">🔊 اسمح</button>':'')+'</span>';
@@ -9368,7 +9368,7 @@ document.addEventListener("click",function(e){
       var old=document.getElementById("ludoChatPage");if(old)old.remove();
       var page=document.createElement("div");page.id="ludoChatPage";
       page.style.cssText="position:fixed;inset:0;z-index:100040;background:#1e1b4b;color:#fff;display:flex;flex-direction:column;padding:16px;box-sizing:border-box;width:100vw";
-      page.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:22px">💬 الدردشة</b><button id="ludoChatClose" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:10px 22px;font-weight:900">✕ إغلاق</button></div><div id="ludoChatMsgs" style="flex:1;overflow:auto;background:rgba(255,255,255,.1);border-radius:18px;padding:14px;text-align:right;line-height:1.9"></div><div style="display:flex;gap:8px;margin-top:12px;padding-bottom:env(safe-area-inset-bottom)"><input id="ludoChatInput" placeholder="اكتب رسالتك…" maxlength="300" style="flex:1;min-width:0;width:60%;padding:16px;border-radius:999px;border:0;font-weight:700;font-size:17px;box-sizing:border-box"><button id="ludoChatSend" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:16px 24px;font-weight:900;flex-shrink:0">ابعت ✈️</button></div>';
+      page.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:22px">💬 الدردشة</b><button id="ludoChatClose" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:10px 22px;font-weight:900">✕ إغلاق</button></div><div id="ludoChatMsgs" style="flex:1;overflow:auto;background:rgba(255,255,255,.1);border-radius:18px;padding:14px;text-align:right;line-height:1.9"></div><div style="display:flex;gap:8px;margin-top:12px;padding-bottom:env(safe-area-inset-bottom)"><input id="ludoChatInput" placeholder="اكتب رسالتك…" maxlength="300" style="flex:1;min-width:0;width:60%;padding:16px;border-radius:999px;border:0;font-weight:700;font-size:17px;box-sizing:border-box"><button id="ludoChatSend" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:16px 24px;font-weight:900;flex-shrink:0">إرسال ✈️</button></div>';
       document.body.appendChild(page);
       var src=overlay.querySelector("#ludoDmMsgs"),dst=page.querySelector("#ludoChatMsgs");
       function sync(){if(src&&dst){dst.innerHTML=src.innerHTML;dst.scrollTop=dst.scrollHeight;}}
@@ -9480,7 +9480,7 @@ document.addEventListener("click",function(e){
     var m=document.createElement("div");m.id="giftMenu";
     m.style.cssText="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100020;background:rgba(30,27,75,.97);border:2px solid #facc15;border-radius:24px;padding:18px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.65);width:min(92vw,360px);color:#fff";
     var items=[["🥚","بيضة تتطقش"],["🌹","وردة"],["💋","بوسة"],["🎁","هدية"],["❤️","قلب"],["⭐","نجمة"],["🌸","زهرة"],["🍅","طماطم"]];
-    m.innerHTML='<div style="font-weight:900;font-size:18px;margin-bottom:12px">ابعت لـ '+esc(to)+'</div>'+
+    m.innerHTML='<div style="font-weight:900;font-size:18px;margin-bottom:12px">إرسال لـ '+esc(to)+'</div>'+
       '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">'+
       items.map(function(it){return '<button data-giftitem="'+it[0]+'" style="background:rgba(255,255,255,.14);border:0;border-radius:16px;padding:10px 2px;color:#fff;cursor:pointer"><div style="font-size:32px">'+it[0]+'</div><div style="font-size:12px;font-weight:800">'+it[1]+'</div></button>'}).join("")+
       '</div><button id="giftMenuClose" style="margin-top:14px;background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:10px 28px;font-weight:900">إغلاق</button>';
@@ -9495,7 +9495,7 @@ document.addEventListener("click",function(e){
     var m=document.createElement("div");m.id="giftMenuDom";
     m.style.cssText="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100020;background:rgba(30,27,75,.97);border:2px solid #facc15;border-radius:24px;padding:18px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.65);width:min(92vw,360px);color:#fff";
     var items=[["🥚","بيضة تتطقش"],["🌹","وردة"],["💋","بوسة"],["🎁","هدية"],["❤️","قلب"],["⭐","نجمة"],["🌸","زهرة"],["🍅","طماطم"]];
-    m.innerHTML='<div style="font-weight:900;font-size:18px;margin-bottom:12px">ابعت لـ '+esc(to)+'</div>'+
+    m.innerHTML='<div style="font-weight:900;font-size:18px;margin-bottom:12px">إرسال لـ '+esc(to)+'</div>'+
       '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">'+
       items.map(function(it){return '<button data-giftitem="'+it[0]+'" style="background:rgba(255,255,255,.14);border:0;border-radius:16px;padding:10px 2px;color:#fff;cursor:pointer"><div style="font-size:32px">'+it[0]+'</div><div style="font-size:12px;font-weight:800">'+it[1]+'</div></button>'}).join("")+
       '</div><button id="giftMenuDomClose" style="margin-top:14px;background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:10px 28px;font-weight:900">إغلاق</button>';
@@ -9609,14 +9609,14 @@ document.addEventListener("click",function(e){
       '<div style="max-width:min(98vw,640px);margin:0 auto">'+
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">🎲 لودو قمرزونا</h2>'+
       '<button id="ludoClose" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:9px 18px;font-weight:900">✕ إغلاق</button></div>'+
-      '<p style="opacity:.9;margin:0 0 10px">العب ضد الكمبيوتر، أو اعمل غرفة وابعت الكود لصحابك تلعبوا مع بعض بجد.</p>'+
+      '<p style="opacity:.9;margin:0 0 10px">العب ضد الكمبيوتر، أو اعمل غرفة وإرسال الكود لصحابك تلعبوا مع بعض بجد.</p>'+
       '<button id="ludoPanelBtn" title="الغرفة والمايك" style="position:fixed;left:14px;top:70px;z-index:100003;width:58px;height:58px;border-radius:50%;border:3px solid #facc15;background:linear-gradient(145deg,#7c3aed,#312e81);color:#fff;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55);touch-action:none;cursor:grab">👥</button>'+'<div style="position:fixed;bottom:120px;left:10px;z-index:100005;display:flex;flex-direction:column;gap:10px">'+'<button id="ludoMicOut" style="background:#7c3aed;color:#fff;border:3px solid #fff;border-radius:50%;width:60px;height:60px;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55)">🎙️</button>'+'<button id="ludoCamOut" style="background:#dc2626;color:#fff;border:3px solid #fff;border-radius:50%;width:60px;height:60px;font-size:26px;box-shadow:0 10px 26px rgba(0,0,0,.55)">📹</button></div>'+'<div id="ludoPanel" style="position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:100002;width:min(92vw,420px);background:rgba(30,27,75,.97);border:2px solid #facc15;border-radius:20px;padding:14px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)">'+
       '<input id="ludoRoomName" value="رواد لودو باي" maxlength="60" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:170px;margin:3px">'+
       '<button id="ludoCreate" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">👥 اعمل غرفة لصحابك</button>'+
       '<input id="ludoCode" placeholder="كود الغرفة" maxlength="8" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:120px;text-transform:uppercase">'+
        '<button id="ludoRandom" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 24px;font-weight:900;margin:3px">🎲 صديق عشوائي</button>'+ '<button id="ludoSpectate" style="display:none;background:#0ea5e9;color:#fff;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">👀 ادخل متفرج</button>'+'<button id="ludoJoin" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">دخول عضو ✅</button>'+
       '<div id="ludoRoomInfo" style="margin-top:8px;line-height:1.7"></div>'+
-      '<button id="ludoMic" style="display:none;background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">🎙️ صوت بس</button>'+'<button id="ludoCam" style="display:none;background:#dc2626;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">📹 كاميرا مباشر</button>'+'<style>#ludoVideos,#domVideos{position:fixed;inset:0;z-index:100004;pointer-events:none;margin:0!important}#ludoVideos>div,#domVideos>div{position:absolute;width:96px}#ludoVideos>div:nth-child(1),#domVideos>div:nth-child(1){top:64px;right:8px}#ludoVideos>div:nth-child(2),#domVideos>div:nth-child(2){top:64px;left:8px}#ludoVideos>div:nth-child(3),#domVideos>div:nth-child(3){bottom:96px;right:8px}#ludoVideos>div:nth-child(4),#domVideos>div:nth-child(4){bottom:96px;left:8px}#ludoVideos video,#domVideos video{width:96px!important;height:96px!important;border-radius:16px!important}</style>'+'<div id="ludoVideos"></div>'+'<div id="ludoFriends" style="margin-top:10px;font-size:14px"></div>'+'<div style="margin-top:10px;background:rgba(255,255,255,.1);border-radius:16px;padding:10px">'+'<div id="ludoDmOpen" title="الدردشة" style="font-weight:900;margin:8px auto;cursor:pointer;background:#7c3aed;border:3px solid #facc15;border-radius:50%;width:62px;height:62px;display:flex;align-items:center;justify-content:center;font-size:30px">💬</div>'+'<div id="ludoDmMsgs" style="max-height:150px;overflow:auto;text-align:right;font-size:14px;line-height:1.7;margin-bottom:8px"></div>'+'<input id="ludoDmInput" placeholder="اكتب رسالة خاصة…" maxlength="300" style="padding:11px;border-radius:999px;border:0;width:65%;font-weight:700"> '+'<button id="ludoDmSend" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 18px;font-weight:900">ابعت</button></div>'+
+      '<button id="ludoMic" style="display:none;background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">🎙️ صوت بس</button>'+'<button id="ludoCam" style="display:none;background:#dc2626;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">📹 كاميرا مباشر</button>'+'<style>#ludoVideos,#domVideos{position:fixed;inset:0;z-index:100004;pointer-events:none;margin:0!important}#ludoVideos>div,#domVideos>div{position:absolute;width:96px}#ludoVideos>div:nth-child(1),#domVideos>div:nth-child(1){top:64px;right:8px}#ludoVideos>div:nth-child(2),#domVideos>div:nth-child(2){top:64px;left:8px}#ludoVideos>div:nth-child(3),#domVideos>div:nth-child(3){bottom:96px;right:8px}#ludoVideos>div:nth-child(4),#domVideos>div:nth-child(4){bottom:96px;left:8px}#ludoVideos video,#domVideos video{width:96px!important;height:96px!important;border-radius:16px!important}</style>'+'<div id="ludoVideos"></div>'+'<div id="ludoFriends" style="margin-top:10px;font-size:14px"></div>'+'<div style="margin-top:10px;background:rgba(255,255,255,.1);border-radius:16px;padding:10px">'+'<div id="ludoDmOpen" title="الدردشة" style="font-weight:900;margin:8px auto;cursor:pointer;background:#7c3aed;border:3px solid #facc15;border-radius:50%;width:62px;height:62px;display:flex;align-items:center;justify-content:center;font-size:30px">💬</div>'+'<div id="ludoDmMsgs" style="display:none;max-height:150px;overflow:auto;text-align:right;font-size:14px;line-height:1.7;margin-bottom:8px"></div>'+'<input id="ludoDmInput" placeholder="اكتب رسالة خاصة…" maxlength="300" style="display:none;padding:11px;border-radius:999px;border:0;width:65%;font-weight:700"> '+'<button id="ludoDmSend" style="display:none;background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 18px;font-weight:900">إرسال</button></div>'+
       '<div id="ludoVoiceInfo" style="margin-top:6px;font-size:14px"></div>'+
       '<div style="margin-top:10px;background:rgba(255,255,255,.1);border-radius:16px;padding:10px"><div style="font-weight:900;margin-bottom:6px">📣 تشجيع المتفرجين</div>'+'<div id="ludoCheerMsgs" style="max-height:130px;overflow:auto;text-align:right;font-size:14px;line-height:1.7;margin-bottom:8px"></div>'+'<input id="ludoCheerInput" placeholder="شجع اللاعبين…" maxlength="200" style="padding:11px;border-radius:999px;border:0;width:65%;font-weight:700"> '+'<button id="ludoCheerSend" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:11px 18px;font-weight:900">شجع 📣</button></div>'+'<button id="ludoStart" style="display:none;background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 28px;font-weight:900;margin-top:8px">▶ ابدأ اللعبة</button>'+
       '</div>'+
@@ -9820,7 +9820,7 @@ document.addEventListener("click",function(e){
       var avatar='<span data-davatar="'+esc(pl.username)+'" style="display:inline-flex;width:42px;height:42px;border-radius:50%;overflow:hidden;vertical-align:middle;align-items:center;justify-content:center;background:rgba(255,255,255,.2);border:2px solid #facc15;font-size:19px;margin-inline-end:6px">'+(photo?'<img src="'+photo+'" style="width:100%;height:100%;object-fit:cover">':'📷')+'</span>';
       return '<span style="display:inline-block;background:rgba(255,255,255,.14);border-radius:999px;padding:5px 10px;margin:2px">'+avatar+dots[pl.color]+" "+esc(pl.username)+(pl.color===d.myColor?' (انت) <button data-dcamera="1" style="border:0;background:#facc15;border-radius:999px;padding:4px 10px;font-weight:900">📷 صورتك</button>':' <button data-dgift="'+esc(pl.username)+'" style="border:0;background:transparent;font-size:17px">🌹</button> <button data-dfriend="'+esc(pl.username)+'" style="border:0;background:#22c55e;color:#052e16;border-radius:999px;padding:4px 10px;font-weight:900">➕ صديق</button>')+
       ' <small>📻 '+(101.1+pl.color*1.2).toFixed(1)+'</small></span>';
-    }).join("")+(d.status==="waiting"?(d.host?"<br>ابعت الكود لصحابك، ولما يدخلوا اضغط ابدأ.":"<br>مستني المضيف يبدأ…"):"")+
+    }).join("")+(d.status==="waiting"?(d.host?"<br>إرسال الكود لصحابك، ولما يدخلوا اضغط ابدأ.":"<br>مستني المضيف يبدأ…"):"")+
       ((d.spectators&&d.spectators.length)?"<br>👀 المتفرجون: "+d.spectators.map(function(sp){
         return '<span style="background:rgba(14,165,233,.25);border-radius:999px;padding:4px 10px;margin:2px;display:inline-block">'+esc(sp.username)+
         (d.host?' <button data-dommute="'+esc(sp.username)+'" style="border:0;background:#dc2626;color:#fff;border-radius:999px;padding:3px 9px;font-weight:900">🔇 اكتم</button> <button data-domunmute="'+esc(sp.username)+'" style="border:0;background:#22c55e;color:#052e16;border-radius:999px;padding:3px 9px;font-weight:900">🔊 اسمح</button>':'')+'</span>';
@@ -9982,7 +9982,7 @@ document.addEventListener("click",function(e){
       '<div style="margin-top:10px;background:rgba(255,255,255,.1);border-radius:16px;padding:10px"><div style="font-weight:900;margin-bottom:6px">💬 محادثة خاصة</div>'+
       '<div id="domDmMsgs" style="max-height:150px;overflow:auto;text-align:right;font-size:14px;line-height:1.7;margin-bottom:8px"></div>'+
       '<input id="domDmInput" placeholder="اكتب رسالة خاصة…" maxlength="300" style="padding:11px;border-radius:999px;border:0;width:65%;font-weight:700"> '+
-      '<button id="domDmSend" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 18px;font-weight:900">ابعت</button></div>'+
+      '<button id="domDmSend" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 18px;font-weight:900">إرسال</button></div>'+
       '<div style="margin-top:10px;background:rgba(255,255,255,.1);border-radius:16px;padding:10px"><div style="font-weight:900;margin-bottom:6px">📣 تشجيع المتفرجين</div>'+'<div id="domCheerMsgs" style="max-height:130px;overflow:auto;text-align:right;font-size:14px;line-height:1.7;margin-bottom:8px"></div>'+'<input id="domCheerInput" placeholder="شجع اللاعبين…" maxlength="200" style="padding:11px;border-radius:999px;border:0;width:65%;font-weight:700"> '+'<button id="domCheerSend" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:11px 18px;font-weight:900">شجع 📣</button></div>'+'<button id="domStart" style="display:none;background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 28px;font-weight:900;margin-top:8px">▶ ابدأ اللعبة</button></div>'+
       '<div id="domOpp" style="text-align:center;margin-bottom:8px"></div>'+
       '<div style="background:radial-gradient(circle at 50% 40%,#0e7a5f,#064e3b);border:9px solid #7c4a21;outline:3px solid #d9a441;border-radius:20px;min-height:300px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.6)"><div id="domChain" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;min-height:260px"></div></div>'+
@@ -10204,7 +10204,7 @@ document.addEventListener("click",function(e){
       var avatar='<span data-davatar="'+esc(pl.username)+'" style="display:inline-flex;width:42px;height:42px;border-radius:50%;overflow:hidden;vertical-align:middle;align-items:center;justify-content:center;background:rgba(255,255,255,.2);border:2px solid #facc15;font-size:19px;margin-inline-end:6px">'+(photo?'<img src="'+photo+'" style="width:100%;height:100%;object-fit:cover">':'📷')+'</span>';
       return '<span style="display:inline-block;background:rgba(255,255,255,.14);border-radius:999px;padding:5px 10px;margin:2px">'+avatar+dots[pl.color]+" "+esc(pl.username)+(pl.color===d.myColor?' (انت) <button data-dcamera="1" style="border:0;background:#facc15;border-radius:999px;padding:4px 10px;font-weight:900">📷 صورتك</button>':' <button data-dgift="'+esc(pl.username)+'" style="border:0;background:transparent;font-size:17px">🌹</button> <button data-dfriend="'+esc(pl.username)+'" style="border:0;background:#22c55e;color:#052e16;border-radius:999px;padding:4px 10px;font-weight:900">➕ صديق</button>')+
       ' <small>📻 '+(101.1+pl.color*1.2).toFixed(1)+'</small></span>';
-    }).join("")+(d.status==="waiting"?(d.host?"<br>ابعت الكود لصحابك، ولما يدخلوا اضغط ابدأ.":"<br>مستني المضيف يبدأ…"):"");
+    }).join("")+(d.status==="waiting"?(d.host?"<br>إرسال الكود لصحابك، ولما يدخلوا اضغط ابدأ.":"<br>مستني المضيف يبدأ…"):"");
     overlay.querySelector("#jackStart").style.display=(d.host&&d.status==="waiting")?"":"none";
     if(d.status==="playing"){var pn=overlay.querySelector("#jackPanel");if(pn)pn.style.display="none";}
     var sb=overlay.querySelector("#jackStart");if(sb){sb.style.display=(d.host&&d.status==="waiting")?"block":"none";sb.style.margin="14px auto";sb.style.fontSize="22px";sb.style.padding="16px 42px";overlay.querySelector("#jackRoomInfo").insertAdjacentElement("afterend",sb);if(d.host&&d.status==="waiting"){var ready=d.players.length>=2;sb.disabled=!ready;sb.textContent=ready?"▶ ابدأ اللعبة":"⏳ منتظر دخول الأعضاء ("+d.players.length+"/4)";sb.style.opacity=ready?"1":".65";}}
@@ -10346,7 +10346,7 @@ document.addEventListener("click",function(e){
       '<div style="margin-top:10px;background:rgba(255,255,255,.1);border-radius:16px;padding:10px"><div style="font-weight:900;margin-bottom:6px">💬 محادثة خاصة</div>'+
       '<div id="jackDmMsgs" style="max-height:150px;overflow:auto;text-align:right;font-size:14px;line-height:1.7;margin-bottom:8px"></div>'+
       '<input id="jackDmInput" placeholder="اكتب رسالة خاصة…" maxlength="300" style="padding:11px;border-radius:999px;border:0;width:65%;font-weight:700"> '+
-      '<button id="jackDmSend" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 18px;font-weight:900">ابعت</button></div>'+
+      '<button id="jackDmSend" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 18px;font-weight:900">إرسال</button></div>'+
       '<button id="jackStart" style="display:none;background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 28px;font-weight:900;margin-top:8px">▶ ابدأ اللعبة</button></div>'+
       '<div id="jackOpp" style="text-align:center;margin-bottom:8px"></div>'+
       '<div style="background:radial-gradient(circle at 50% 40%,#0e7a5f,#064e3b);border:9px solid #7c4a21;outline:3px solid #d9a441;border-radius:20px;min-height:300px;padding:16px;box-shadow:0 24px 60px rgba(0,0,0,.6)"><div id="jackChain" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;min-height:260px"></div></div>'+
