@@ -10547,6 +10547,6 @@ document.addEventListener("click",function(e){
     document.getElementById("qzcRewardsClose").onclick=function(){box.style.display="none";};
     document.getElementById("qzcLoginClaim").onclick=function(){claim("login","qzc_login_day");};
     document.getElementById("qzcBrowseClaim").onclick=function(){claim("browse","qzc_browse");};
-    setInterval(function(){if(box.style.display!=="none")refresh();},1000);
+    setInterval(function(){if(box.style.display!=="none")refresh();var home=document.querySelector('.nav-btn[data-go="home"]');btn.style.display=(home&&home.classList.contains("on"))?"":"none";},500);
     })();</script></body>
 </html>
