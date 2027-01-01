@@ -2379,7 +2379,7 @@ document.addEventListener("click",function(e){
  document.body.appendChild(d);
 },true);
 </script>
-<style>.gate .method-grid,.gate #gateForm,.gate .note.warn,.gate .gate-occ,.gate-brand p{display:none!important}.gate-card{max-width:420px}.gate-pi-btn{font-size:20px;padding:18px 28px;width:100%}</style>
+<style>.gate{z-index:100020!important}.gate .method-grid,.gate #gateForm,.gate .note.warn,.gate .gate-occ,.gate-brand p{display:none!important}.gate-card{max-width:420px}.gate-pi-btn{font-size:20px;padding:18px 28px;width:100%}</style>
 </head>
 <body class="gated">
 <div id="qamarIntro" role="dialog" aria-label="افتتاحية قمرزونا">
@@ -6452,7 +6452,8 @@ function render(st){
   }
   if(st.pending){
     setButtons("جارٍ تسجيل الدخول بـ Pi…",true);
-    setStatus("بنأكد هويتك مع Pi… وافق على تسجيل الدخول لو ظهرت لك نافذة Pi.");
+    setStatus("وافق على إذن تسجيل الدخول في نافذة Pi عشان تدخل قمرزونا.");
+    setTimeout(function(){if(!entered){setButtons("تسجيل الدخول بـ Pi",false);setStatus("لو ما ظهرتش نافذة Pi، اضغط زر تسجيل الدخول تاني.");}},15000);
     return;
   }
   if(st.error){
@@ -6468,7 +6469,7 @@ function render(st){
   }
   setButtons("تسجيل الدخول بـ Pi",false);
   setStatus(st.inPi
-    ?"تسجيل دخول Pi هيبدأ تلقائياً…"
+    ?"اضغط زر تسجيل الدخول بـ Pi ووافق على الإذن عشان تدخل."
     :"أنت بره Pi Browser دلوقتي: تقدر تتصفح قمرزونا عادي، وتسجيل الدخول بـ Pi بيكمل من داخل Pi Browser. قمرزونا لن يطلب أبداً كلمات سر محفظتك.");
 }
 buttons.forEach(function(b){
