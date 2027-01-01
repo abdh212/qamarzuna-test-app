@@ -9248,7 +9248,7 @@ document.addEventListener("click",function(e){
         var avatar='<span data-avatar="'+esc(pl.username)+'" style="display:inline-flex;width:42px;height:42px;border-radius:50%;overflow:hidden;vertical-align:middle;align-items:center;justify-content:center;background:rgba(255,255,255,.2);border:2px solid #facc15;font-size:19px;margin-inline-end:6px">'+(photo?'<img src="'+photo+'" style="width:100%;height:100%;object-fit:cover">':'📷')+'</span>';
         return '<span style="display:inline-block;background:rgba(255,255,255,.14);border-radius:999px;padding:5px 10px;margin:2px">'+avatar+dots[pl.color]+" "+esc(pl.username)+(pl.color===d.myColor?' (انت) <button data-camera="1" style="border:0;background:#facc15;border-radius:999px;padding:4px 10px;font-weight:900;cursor:pointer">📷 صورتك</button>':"")+
         ' <small>📻 '+freq+'</small>'+
-        (pl.color!==d.myColor?' <button data-gift="'+esc(pl.username)+'" style="border:0;background:transparent;font-size:17px;cursor:pointer" title="ابعت وردة">🌹</button>':'')+'</span>';
+        (pl.color!==d.myColor?' <button data-gift="'+esc(pl.username)+'" style="border:0;background:transparent;font-size:17px;cursor:pointer" title="ابعت وردة">🌹</button> <button data-addfriend="'+esc(pl.username)+'" style="border:0;background:#22c55e;color:#052e16;border-radius:999px;padding:4px 10px;font-weight:900;cursor:pointer">➕ صديق</button>':'')+'</span>';
       }).join("")+
       '<div style="margin-top:6px;font-size:14px">اضغط 🌹 جنب اسم صاحبك تبعتله وردة</div>'+
       (d.status==="waiting"?(d.host?"<br>ابعت الكود لصحابك، ولما يدخلوا اضغط ابدأ.":"<br>مستني المضيف يبدأ…"):"");
@@ -9281,6 +9281,34 @@ document.addEventListener("click",function(e){
         };img.src=URL.createObjectURL(f);
       };
       inp.click();
+    };
+    function renderFriends(){
+      var box=overlay.querySelector("#ludoFriends");if(!box)return;
+      var fr=[];try{fr=JSON.parse(localStorage.getItem("qamarzunaFriends")||"[]")}catch(e){}
+      box.innerHTML=fr.length?"👥 أصحابك: "+fr.map(function(n){return '<span style="background:rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;margin:2px;display:inline-block">'+esc(n)+'</span>'}).join(""):"";
+    }
+    renderFriends();
+    overlay.querySelectorAll("[data-addfriend]").forEach(function(b){
+      b.onclick=function(){
+        var name=b.getAttribute("data-addfriend");var fr=[];
+        try{fr=JSON.parse(localStorage.getItem("qamarzunaFriends")||"[]")}catch(e){}
+        if(fr.indexOf(name)<0)fr.push(name);
+        try{localStorage.setItem("qamarzunaFriends",JSON.stringify(fr))}catch(e){}
+        b.textContent="✅ صديقك";renderFriends();
+        voiceSend("dm",name,{text:"👋 أضفتك صديق عندي في قمرزونا"});
+      };
+    });
+    var dmSend=overlay.querySelector("#ludoDmSend");
+    if(dmSend)dmSend.onclick=function(){
+      var inp=overlay.querySelector("#ludoDmInput");var text=inp.value.trim();if(!text)return;
+      var others=d.players.filter(function(x){return x.color!==d.myColor});
+      if(!others.length){alert("لسه مفيش صاحب معاك في الغرفة");return;}
+      var to=others[0].username;
+      var box=overlay.querySelector("#ludoDmMsgs");
+      if(box)box.innerHTML+='<div><b>انت ← '+esc(to)+':</b> '+esc(text)+'</div>';
+      if(box)box.scrollTop=box.scrollHeight;
+      inp.value="";
+      voiceSend("dm",to,{text:text});
     };
     overlay.querySelectorAll("[data-gift]").forEach(function(b){
       b.onclick=function(){
@@ -9367,6 +9395,11 @@ document.addEventListener("click",function(e){
   }
   function voiceHandle(sig){
     if(sig.type==="gift"){showGift(sig.payload.gift||"🌹",sig.from_username+" بعتلك "+(sig.payload.gift||"🌹"));return;}
+    if(sig.type==="dm"&&sig.payload.text){
+      var box=overlay.querySelector("#ludoDmMsgs");
+      if(box){box.innerHTML+='<div><b>'+esc(sig.from_username)+' ← انت:</b> '+esc(sig.payload.text)+'</div>';box.scrollTop=box.scrollHeight;}
+      var pn=overlay.querySelector("#ludoPanel");if(pn)pn.style.display="";
+      return;}
     if(sig.type==="photo"&&sig.payload.photo){if(!window.__ludoPhotos)window.__ludoPhotos={};window.__ludoPhotos[sig.from_username]=sig.payload.photo;
       overlay.querySelectorAll("[data-avatar]").forEach(function(a){if(a.getAttribute("data-avatar")===sig.from_username)a.innerHTML='<img src="'+sig.payload.photo+'" style="width:100%;height:100%;object-fit:cover">';});return;}
     if(!voice.on)return;
@@ -9443,7 +9476,7 @@ document.addEventListener("click",function(e){
       '<input id="ludoCode" placeholder="كود الغرفة" maxlength="8" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:120px;text-transform:uppercase">'+
        '<button id="ludoRandom" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 24px;font-weight:900;margin:3px">🎲 صديق عشوائي</button>'+ '<button id="ludoJoin" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">ادخل الغرفة</button>'+
       '<div id="ludoRoomInfo" style="margin-top:8px;line-height:1.7"></div>'+
-      '<button id="ludoMic" style="background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">🎙️ صوت بس</button>'+'<button id="ludoCam" style="background:#dc2626;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">📹 كاميرا مباشر</button>'+'<div id="ludoVideos" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px"></div>'+
+      '<button id="ludoMic" style="background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">🎙️ صوت بس</button>'+'<button id="ludoCam" style="background:#dc2626;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">📹 كاميرا مباشر</button>'+'<div id="ludoVideos" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px"></div>'+'<div id="ludoFriends" style="margin-top:10px;font-size:14px"></div>'+'<div style="margin-top:10px;background:rgba(255,255,255,.1);border-radius:16px;padding:10px">'+'<div style="font-weight:900;margin-bottom:6px">💬 محادثة خاصة</div>'+'<div id="ludoDmMsgs" style="max-height:150px;overflow:auto;text-align:right;font-size:14px;line-height:1.7;margin-bottom:8px"></div>'+'<input id="ludoDmInput" placeholder="اكتب رسالة خاصة…" maxlength="300" style="padding:11px;border-radius:999px;border:0;width:65%;font-weight:700"> '+'<button id="ludoDmSend" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 18px;font-weight:900">ابعت</button></div>'+
       '<div id="ludoVoiceInfo" style="margin-top:6px;font-size:14px"></div>'+
       '<button id="ludoStart" style="display:none;background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 28px;font-weight:900;margin-top:8px">▶ ابدأ اللعبة</button>'+
       '</div>'+
