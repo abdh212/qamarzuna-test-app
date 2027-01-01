@@ -86,9 +86,10 @@ function exchangeAccessToken(accessToken){
     .catch(function(e){console.error("Qamarzuna API sign-in failed.",e);return verifiedUser});
   });
 }
-function signIn(){
+function signIn(force){
   if(verifiedUser&&sessionToken)return Promise.resolve(verifiedUser);
-  if(authPromise)return authPromise;
+  if(authPromise&&!force)return authPromise;
+  if(force)authPromise=null;
   lastError=null;
   authPromise=ensureReady().then(function(){
     return window.Pi.authenticate(["username","payments","wallet_address"],onIncompletePaymentFound);
@@ -109,6 +110,7 @@ function signIn(){
     throw error;
   });
   emit();
+  setTimeout(function(){if(authPromise&&!verifiedUser){authPromise=null;lastError=new Error("PI_AUTH_TIMEOUT");emit();}},25000);
   return authPromise;
 }
 window.QamarzunaPi={
@@ -6474,7 +6476,7 @@ function render(st){
 }
 buttons.forEach(function(b){
   b.addEventListener("click",function(){
-    if(window.QamarzunaPi)window.QamarzunaPi.signIn().catch(function(){});
+    if(window.QamarzunaPi)window.QamarzunaPi.signIn(true).catch(function(){});
   });
 });
 if(window.QamarzunaPi){
