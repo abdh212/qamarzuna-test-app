@@ -9543,9 +9543,8 @@ document.addEventListener("click",function(e){
       return;}
     if(sig.type==="photo"&&sig.payload.photo){if(!window.__ludoPhotos)window.__ludoPhotos={};window.__ludoPhotos[sig.from_username]=sig.payload.photo;
       overlay.querySelectorAll("[data-avatar]").forEach(function(a){if(a.getAttribute("data-avatar")===sig.from_username)a.innerHTML='<img src="'+sig.payload.photo+'" style="width:100%;height:100%;object-fit:cover">';});return;}
-    if(!voice.on)return;
     var from=sig.from_username;
-    if(sig.type==="hello"){voiceOffer(from);}
+    if(sig.type==="hello"){if(voice.on)voiceOffer(from);}
     else if(sig.type==="offer"){
       var pc=voicePeer(from);
       pc.setRemoteDescription(new RTCSessionDescription(sig.payload.sdp)).then(function(){return pc.createAnswer();})
