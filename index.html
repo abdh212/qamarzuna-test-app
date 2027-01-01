@@ -9084,6 +9084,34 @@ document.addEventListener("click",function(e){
       diceBtn.disabled=state.over||state.busy||state.turn!==0||!!state.dice;
     }
     diceBtn.style.opacity=diceBtn.disabled?".45":"1";
+    scheduleAuto();
+  }
+
+  var autoOn=true,autoTimer=null,autoKey="";
+  function autoButton(){
+    var b=overlay&&overlay.querySelector("#ludoAuto");if(!b)return;
+    b.textContent=autoOn?"🤖 أوتوماتيك: شغال — اضغط للإيقاف":"⏸️ الأوتوماتيك واقف — اضغط للتشغيل";
+    b.onclick=function(){autoOn=!autoOn;autoKey="";if(autoTimer)clearTimeout(autoTimer);render();};
+  }
+  function scheduleAuto(){
+    autoButton();
+    if(autoTimer)clearTimeout(autoTimer);
+    if(!autoOn||!state||state.over)return;
+    var mine=room?(room.status==="playing"&&state.turn===room.myColor):state.turn===0;
+    if(!mine||state.busy)return;
+    var key=(room?room.code:"solo")+"-"+state.turn+"-"+state.dice+"-"+state.tokens.flat().join(",");
+    if(key===autoKey)return;autoKey=key;
+    autoTimer=setTimeout(function(){
+      if(!autoOn)return;
+      var still=room?(room.status==="playing"&&state.turn===room.myColor):state.turn===0;
+      if(!still||state.over)return;
+      if(!state.dice){diceBtn.click();return;}
+      if(state.movable&&state.movable.length){
+        var t=state.movable[0];
+        if(room)api("/api/games/ludo/rooms/"+room.code+"/move","POST",{token:t}).then(applyRoom).catch(function(){});
+        else move(state.turn,t);
+      }
+    },10000);
   }
   function movable(p,d){
     var out=[];
@@ -9234,6 +9262,43 @@ document.addEventListener("click",function(e){
     if(state.turn!==0){state.busy=true;setTimeout(function(){state.busy=false;roll();},800);}
   }
   var lastRoomEvent="";
+
+  var autoOn=true,autoTimer=null,autoKey="";
+  function scheduleAuto(){
+    var b=overlay&&overlay.querySelector("#domAuto");
+    if(b){b.textContent=autoOn?"🤖 أوتوماتيك: شغال — اضغط للإيقاف":"⏸️ الأوتوماتيك واقف — اضغط للتشغيل";
+      b.onclick=function(){autoOn=!autoOn;autoKey="";if(autoTimer)clearTimeout(autoTimer);render();};}
+    if(autoTimer)clearTimeout(autoTimer);
+    if(!autoOn||!state||state.over||state.turn!==myColor())return;
+    var key=(room?room.code:"solo")+"-"+state.turn+"-"+state.chain.length+"-"+state.hands[myColor()].length;
+    if(key===autoKey)return;autoKey=key;
+    autoTimer=setTimeout(function(){
+      if(!autoOn||state.over||state.turn!==myColor())return;
+      var idx=state.hands[myColor()].findIndex(canPlay);
+      if(idx>=0)playTile(idx);
+      else overlay.querySelector("#domPass").click();
+    },10000);
+  }
+
+  var autoOn=true,autoTimer=null,autoKey="";
+  function scheduleAuto(){
+    var b=overlay&&overlay.querySelector("#jackAuto");
+    if(b){b.textContent=autoOn?"🤖 أوتوماتيك: شغال — اضغط للإيقاف":"⏸️ الأوتوماتيك واقف — اضغط للتشغيل";
+      b.onclick=function(){autoOn=!autoOn;autoKey="";if(autoTimer)clearTimeout(autoTimer);render();};}
+    if(autoTimer)clearTimeout(autoTimer);
+    if(!autoOn||!state||state.over||state.turn!==myColor())return;
+    var key=(room?room.code:"solo")+"-"+state.turn+"-"+state.tokens.flat().join(",")+"-"+state.hands[myColor()].join(",");
+    if(key===autoKey)return;autoKey=key;
+    autoTimer=setTimeout(function(){
+      if(!autoOn||state.over||state.turn!==myColor())return;
+      var mc=myColor(),best=null;
+      state.hands[mc].forEach(function(card,ci){for(var t=0;t<4;t++)if(canMove(mc,t,card)){
+        var score=state.tokens[mc][t]+card;if(state.tokens[mc][t]<0)score+=30;
+        if(!best||score>best.score)best={ci:ci,t:t,score:score};}});
+      if(best){selectedCard=best.ci;playToken(best.t);}
+      else overlay.querySelector("#jackPass").click();
+    },10000);
+  }
   function applyRoom(d){
     var prev=room&&state?JSON.parse(JSON.stringify(state.tokens)):null;
     var isNewEvent=d.state&&d.state.event&&d.state.event!==lastRoomEvent;
@@ -9544,7 +9609,7 @@ document.addEventListener("click",function(e){
       '<div style="display:flex;gap:12px;justify-content:center;align-items:center">'+
       '<span id="ludoDice" style="display:inline-block;width:72px;height:72px;transform:rotate(-8deg);background:linear-gradient(145deg,#ffffff,#dbe2ea);border-radius:14px;box-shadow:0 8px 18px rgba(0,0,0,.45),inset 0 2px 3px #fff,inset 0 -3px 6px rgba(0,0,0,.18);position:relative;vertical-align:middle"></span>'+
       '<button id="ludoRoll" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:14px 30px;font-size:18px;font-weight:900">ارمِ النرد 🎲</button>'+
-      '<button id="ludoAgain" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:14px 22px;font-weight:900">لعبة جديدة</button>'+
+      '<button id="ludoAuto" style="background:#facc15;color:#111827;border:0;border-radius:999px;padding:14px 18px;font-weight:900">🤖 أوتوماتيك: شغال</button>'+'<button id="ludoAgain" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:14px 22px;font-weight:900">لعبة جديدة</button>'+
       '</div></div>';
       document.body.appendChild(overlay);
       overlay.appendChild(overlay.querySelector("#ludoVideos"));
@@ -9650,7 +9715,7 @@ document.addEventListener("click",function(e){
     }).join("")||'<span>خلصت قطعك 🎉</span>';
     hand.querySelectorAll("[data-tile]").forEach(function(b){b.onclick=function(){playTile(Number(b.getAttribute("data-tile")))}});
     msg.innerHTML=esc(state.event||"")+(state.over?"<br>🏁 المراكز: "+state.ranks.map(function(c,i){return (i+1)+"- "+esc(playerName(c))}).join(" • "):"");
-    overlay.querySelector("#domPass").style.display=(myTurn&&!state.hands[mc].some(canPlay))?"":"none";
+    overlay.querySelector("#domPass").style.display=(myTurn&&!state.hands[mc].some(canPlay))?"":"none";scheduleAuto();
   }
   function finishCheck(p){
     if(state.hands[p].length===0&&state.ranks.indexOf(p)<0){
@@ -9885,7 +9950,7 @@ document.addEventListener("click",function(e){
       '<div id="domHand" style="display:flex;flex-wrap:wrap;justify-content:center"></div>'+
       '<div style="display:flex;gap:12px;justify-content:center;margin:14px 0 30px">'+
       '<button id="domPass" style="display:none;background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:14px 30px;font-size:17px;font-weight:900">عدّي الدور</button>'+
-      '<button id="domAgain" style="background:#fff;color:#052e22;border:0;border-radius:999px;padding:14px 22px;font-weight:900">لعبة جديدة</button></div></div>';
+      '<button id="domAuto" style="background:#facc15;color:#111827;border:0;border-radius:999px;padding:14px 18px;font-weight:900">🤖 أوتوماتيك: شغال</button><button id="domAgain" style="background:#fff;color:#052e22;border:0;border-radius:999px;padding:14px 22px;font-weight:900">لعبة جديدة</button></div></div>';
       document.body.appendChild(overlay);
       overlay.appendChild(overlay.querySelector("#domVideos"));
       overlay.querySelector("#domClose").onclick=function(){overlay.style.display="none";stopPoll();};
@@ -10010,7 +10075,7 @@ document.addEventListener("click",function(e){
     }).join("")||'<span>خلصت كروتك</span>';
     hand.querySelectorAll("[data-card]").forEach(function(b){b.onclick=function(){selectedCard=Number(b.getAttribute("data-card"));render();}});
     msg.innerHTML=esc(state.event||"")+(myTurn&&selectedCard===null?"<br>اختر كارت من تحت":"")+(myTurn&&selectedCard!==null?"<br>اضغط كرة مضيئة":"")+(state.over?"<br>🏁 المراكز: "+state.ranks.map(function(c,i){return (i+1)+"- "+esc(playerName(c))}).join(" • "):"");
-    overlay.querySelector("#jackPass").style.display=(myTurn&&!state.hands[mc].some(function(v){return state.tokens[mc].some(function(_,t){return canMove(mc,t,v)})}))?"":"none";
+    overlay.querySelector("#jackPass").style.display=(myTurn&&!state.hands[mc].some(function(v){return state.tokens[mc].some(function(_,t){return canMove(mc,t,v)})}))?"":"none";scheduleAuto();
   }
   function finishCheck(p){
     if(state.tokens[p].every(function(x){return x>=56})&&state.ranks.indexOf(p)<0){
@@ -10227,7 +10292,7 @@ document.addEventListener("click",function(e){
       '<div id="jackHand" style="display:flex;flex-wrap:wrap;justify-content:center"></div>'+
       '<div style="display:flex;gap:12px;justify-content:center;margin:14px 0 30px">'+
       '<button id="jackPass" style="display:none;background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:14px 30px;font-size:17px;font-weight:900">عدّي الدور</button>'+
-      '<button id="jackAgain" style="background:#fff;color:#052e22;border:0;border-radius:999px;padding:14px 22px;font-weight:900">لعبة جديدة</button></div></div>';
+      '<button id="jackAuto" style="background:#facc15;color:#111827;border:0;border-radius:999px;padding:14px 18px;font-weight:900">🤖 أوتوماتيك: شغال</button><button id="jackAgain" style="background:#fff;color:#052e22;border:0;border-radius:999px;padding:14px 22px;font-weight:900">لعبة جديدة</button></div></div>';
       document.body.appendChild(overlay);
       overlay.querySelector("#jackClose").onclick=function(){overlay.style.display="none";stopPoll();};
       overlay.querySelector("#jackCreate").onclick=function(){api("/api/games/jackaro/rooms","POST",{name:overlay.querySelector("#jackRoomName").value}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش نعمل غرفة: "+e.message)})};
