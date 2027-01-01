@@ -9441,7 +9441,7 @@ document.addEventListener("click",function(e){
       '<input id="ludoRoomName" value="رواد لودو باي" maxlength="60" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:170px;margin:3px">'+
       '<button id="ludoCreate" style="background:#22c55e;color:#052e16;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">👥 اعمل غرفة لصحابك</button>'+
       '<input id="ludoCode" placeholder="كود الغرفة" maxlength="8" style="padding:11px;border-radius:999px;border:0;text-align:center;font-weight:800;width:120px;text-transform:uppercase">'+
-      '<button id="ludoJoin" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">ادخل الغرفة</button>'+
+       '<button id="ludoRandom" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:12px 24px;font-weight:900;margin:3px">🎲 صديق عشوائي</button>'+ '<button id="ludoJoin" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:11px 20px;font-weight:900;margin:3px">ادخل الغرفة</button>'+
       '<div id="ludoRoomInfo" style="margin-top:8px;line-height:1.7"></div>'+
       '<button id="ludoMic" style="background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">🎙️ صوت بس</button>'+'<button id="ludoCam" style="background:#dc2626;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:900;margin:8px 3px 0">📹 كاميرا مباشر</button>'+'<div id="ludoVideos" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px"></div>'+
       '<div id="ludoVoiceInfo" style="margin-top:6px;font-size:14px"></div>'+
@@ -9462,6 +9462,9 @@ document.addEventListener("click",function(e){
       overlay.querySelector("#ludoClose").onclick=function(){overlay.style.display="none";stopPoll();};
       overlay.querySelector("#ludoCreate").onclick=function(){api("/api/games/ludo/rooms","POST",{name:overlay.querySelector("#ludoRoomName").value}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش نعمل غرفة: "+e.message)})};
       overlay.querySelector("#ludoJoin").onclick=function(){var code=overlay.querySelector("#ludoCode").value.trim().toUpperCase();if(!code){alert("اكتب كود الغرفة");return}api("/api/games/ludo/rooms/join","POST",{code:code}).then(function(d){applyRoom(d);startPoll()}).catch(function(e){alert("ما قدرناش ندخل: "+e.message)})};
+      overlay.querySelector("#ludoRandom").onclick=function(){api("/api/games/ludo/rooms/random","POST",{}).then(function(d){applyRoom(d);startPoll();
+        overlay.querySelector("#ludoRoomInfo").insertAdjacentHTML("beforeend",d.status==="waiting"?"<br>⏳ مستني صديق عشوائي يدخل… أول ما يدخل اللعبة هتبدأ لوحدها. شغّل الصوت أو الكاميرا من تحت.":"<br>🎉 لقيت صديق! اللعبة بدأت، شغّل الصوت أو الكاميرا.");
+      }).catch(function(e){alert("ما قدرناش نلاقي صديق: "+e.message)})};
       overlay.querySelector("#ludoMic").onclick=function(){voiceToggle(false)};
       overlay.querySelector("#ludoCam").onclick=function(){if(voice.on){voiceToggle(false);}else{voiceToggle(true);}};
       (function(){var pb=overlay.querySelector("#ludoPanelBtn"),pn=overlay.querySelector("#ludoPanel"),moved=false,sx,sy,ox,oy;
