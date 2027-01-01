@@ -9601,8 +9601,8 @@ document.addEventListener("click",function(e){
       }).catch(function(e){alert("ما قدرناش نلاقي صديق: "+e.message)})};
       overlay.querySelector("#ludoMic").onclick=function(){voiceToggle(false)};
       overlay.querySelector("#ludoMicOut").onclick=function(){voiceToggle(false)};
-      overlay.querySelector("#ludoCamOut").onclick=function(){if(voice.on){voiceToggle(false);}else{voiceToggle(true);}};
-      overlay.querySelector("#ludoCam").onclick=function(){if(voice.on){voiceToggle(false);}else{voiceToggle(true);}};
+      overlay.querySelector("#ludoCamOut").onclick=function(){if(voice.on&&voice.stream&&voice.stream.getVideoTracks().length){voiceToggle(false);}else if(voice.on){voiceToggle(false);setTimeout(function(){voiceToggle(true);},400);}else{voiceToggle(true);}};
+      overlay.querySelector("#ludoCam").onclick=function(){if(voice.on&&voice.stream&&voice.stream.getVideoTracks().length){voiceToggle(false);}else if(voice.on){voiceToggle(false);setTimeout(function(){voiceToggle(true);},400);}else{voiceToggle(true);}};
       (function(){var pb=overlay.querySelector("#ludoPanelBtn"),pn=overlay.querySelector("#ludoPanel"),moved=false,sx,sy,ox,oy;
       pb.addEventListener("pointerdown",function(e){moved=false;sx=e.clientX;sy=e.clientY;var r=pb.getBoundingClientRect();ox=r.left;oy=r.top;pb.setPointerCapture(e.pointerId)});
       pb.addEventListener("pointermove",function(e){if(sx==null)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(moved){pb.style.left=Math.max(4,Math.min(innerWidth-62,ox+dx))+"px";pb.style.top=Math.max(4,Math.min(innerHeight-62,oy+dy))+"px"}});
