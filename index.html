@@ -3397,7 +3397,7 @@ document.addEventListener("click",function(e){
     </div>
 
     <div class="gate-pi">
-      <button class="gate-pi-btn" id="gatePiBtn" type="button">تسجيل الدخول بـ Pi <span aria-hidden="true">π</span></button>
+      <button class="gate-pi-btn" id="gatePiBtn" type="button">Sign in with Pi <span aria-hidden="true">π</span></button>
       <p class="pi-auth-status" id="gatePiStatus" aria-live="polite"></p>
     </div>
 
@@ -6451,13 +6451,13 @@ function render(st){
     return;
   }
   if(st.pending){
-    setButtons("جارٍ تسجيل الدخول بـ Pi…",true);
+    setButtons("Sign in with Pi",true);
     setStatus("وافق على إذن تسجيل الدخول في نافذة Pi عشان تدخل قمرزونا.");
-    setTimeout(function(){if(!entered){setButtons("تسجيل الدخول بـ Pi",false);setStatus("لو ما ظهرتش نافذة Pi، اضغط زر تسجيل الدخول تاني.");}},15000);
+    setTimeout(function(){if(!entered){setButtons("Sign in with Pi",false);setStatus("لو ما ظهرتش نافذة Pi، اضغط زر تسجيل الدخول تاني.");}},15000);
     return;
   }
   if(st.error){
-    setButtons("حاول تسجيل الدخول بـ Pi تاني",false);
+    setButtons("Sign in with Pi",false);
     if(st.error.message==="PI_SDK_UNAVAILABLE"){
       setStatus("تسجيل الدخول بـ Pi بيشتغل من داخل Pi Browser. افتح قمرزونا من هناك واضغط الزر تاني.");
     }else if(/^APP_STUDIO_AUTH/.test(st.error.message||"")){
@@ -6467,7 +6467,7 @@ function render(st){
     }
     return;
   }
-  setButtons("تسجيل الدخول بـ Pi",false);
+  setButtons("Sign in with Pi",false);
   setStatus(st.inPi
     ?"اضغط زر تسجيل الدخول بـ Pi ووافق على الإذن عشان تدخل."
     :"أنت بره Pi Browser دلوقتي: تقدر تتصفح قمرزونا عادي، وتسجيل الدخول بـ Pi بيكمل من داخل Pi Browser. قمرزونا لن يطلب أبداً كلمات سر محفظتك.");
