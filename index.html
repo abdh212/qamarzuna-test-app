@@ -9413,18 +9413,20 @@ document.addEventListener("click",function(e){
     if(voice.stream)voice.stream.getTracks().forEach(function(tr){pc.addTrack(tr,voice.stream);});
     pc.onicecandidate=function(e){if(e.candidate)voiceSend("ice",name,{candidate:e.candidate});};
     pc.ontrack=function(e){
-      var stream=e.streams[0];
-      if(stream.getVideoTracks().length){
+      var stream=e.streams[0]||new MediaStream([e.track]);
+      if(e.track.kind==="video"||stream.getVideoTracks().length){
         var box=overlay.querySelector("#ludoVideos");
         var v=document.getElementById("voice-video-"+name);
         if(!v&&box){var wrap=document.createElement("div");wrap.style.cssText="text-align:center";
           wrap.innerHTML='<video id="voice-video-'+name+'" autoplay playsinline style="width:130px;height:130px;object-fit:cover;border-radius:18px;border:3px solid #facc15;background:#000"></video><div style="font-size:13px;font-weight:800">'+esc(name)+'</div>';
           box.appendChild(wrap);v=wrap.querySelector("video");}
-        if(v){v.srcObject=stream;v.play().catch(function(){});}
+        if(v){v.srcObject=e.track.kind==="video"?new MediaStream([e.track]):stream;v.muted=true;v.play().catch(function(){});}
       }
-      var a=document.getElementById("voice-audio-"+name);
-      if(!a){a=document.createElement("audio");a.id="voice-audio-"+name;a.autoplay=true;a.playsInline=true;document.body.appendChild(a);}
-      a.srcObject=stream;a.play().catch(function(){});
+      if(e.track.kind==="audio"){
+        var a=document.getElementById("voice-audio-"+name);
+        if(!a){a=document.createElement("audio");a.id="voice-audio-"+name;a.autoplay=true;a.playsInline=true;document.body.appendChild(a);}
+        a.srcObject=new MediaStream([e.track]);a.play().catch(function(){});
+      }
       voiceInfo("🎙️ الصوت شغال مع "+name);
     };
     pc.onconnectionstatechange=function(){if(pc.connectionState==="connected")voiceInfo("🎙️ متصل صوتياً بـ "+name);};
