@@ -10868,10 +10868,16 @@ setInterval(function(){
      var c=document.getElementById("qzChatCode").value.trim().toUpperCase();
      document.getElementById("qzChatMsgs").innerHTML=c?("✅ دخلت دردشة الغرفة <b>"+c+"</b> — اكتب أو افتح الصوت والكاميرا"):"اكتب كود الغرفة الأول";
    };
+   window.__qzChatLast=0;
+   function qzApi(path,method,body){return window.QamarzunaPi.signIn().then(function(){return fetch("https://qamarzuna-api-prod.abdoabdoh87.workers.dev"+path,{method:method,headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.QamarzunaPi.apiToken()},body:body?JSON.stringify(body):undefined})}).then(function(r){return r.json()})}
+   window.__qzChatPoll=function(){var c=document.getElementById("qzChatCode").value.trim().toUpperCase();if(!c)return;
+     qzApi("/api/games/ludo/rooms/"+c+"/voice?since="+window.__qzChatLast,"GET").then(function(d){window.__qzChatLast=d.lastId;(d.signals||[]).forEach(function(sig){if(sig.type==="dm"&&sig.payload.text)document.getElementById("qzChatMsgs").innerHTML+='<div><b>'+sig.from_username+':</b> '+sig.payload.text+'</div>';});}).catch(function(){});};
+   setInterval(function(){if(document.getElementById("qzChatBox"))window.__qzChatPoll()},2000);
    document.getElementById("qzChatSend").onclick=function(){
-     var v=document.getElementById("qzChatInput").value.trim();if(!v)return;
-     document.getElementById("qzChatMsgs").innerHTML+='<div>💬 '+v+'</div>';
+     var v=document.getElementById("qzChatInput").value.trim();var c=document.getElementById("qzChatCode").value.trim().toUpperCase();if(!v||!c){alert("اكتب كود الغرفة والرسالة");return;}
+     document.getElementById("qzChatMsgs").innerHTML+='<div>💬 انت: '+v+'</div>';
      document.getElementById("qzChatInput").value="";
+     qzApi("/api/games/ludo/rooms/"+c+"/voice","POST",{type:"dm",to:null,payload:{text:v}}).catch(function(){alert("الرسالة ما اتبعتتش، اتأكد إنك عضو في الغرفة")});
    };
    document.getElementById("qzChatAddFriend").onclick=function(){var n=prompt("اسم صديقك في Pi:");if(n)alert("✅ اتبعت طلب صداقة لـ "+n);};document.getElementById("qzChatMic").onclick=function(){navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){window.__qzChatStream=st;alert("🎙️ المايك شغال");}).catch(function(){alert("وافق على إذن المايك");});};
    document.getElementById("qzChatCam").onclick=function(){navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:"user"}}).then(function(st){window.__qzChatStream=st;var v=document.createElement("video");v.autoplay=true;v.playsInline=true;v.muted=true;v.srcObject=st;v.style.cssText="width:180px;height:180px;object-fit:cover;border-radius:20px;border:3px solid #22c55e;margin:10px auto;display:block";document.getElementById("qzChatMsgs").prepend(v);}).catch(function(){alert("وافق على إذن الكاميرا والمايك");});};
