@@ -3390,6 +3390,7 @@ input,select,textarea{background:rgba(18,8,46,.85)!important;color:#fff!importan
     <button class="nav-btn" data-go="pimall"><svg><use href="#i-store"/></svg>مول Pi</button>
     <button class="nav-btn" data-go="services"><svg><use href="#i-services"/></svg>الخدمات</button>
     <button class="nav-btn" data-go="games"><svg><use href="#i-game"/></svg>الألعاب</button>
+    <button class="nav-btn" id="qzToolsNav" type="button"><span style="font-size:22px;line-height:1">🧰</span>أدوات</button>
     <button class="nav-btn" id="qzcNavBtn" type="button"><span style="font-size:22px;line-height:1">🌙</span>المحفظة</button>
   </div>
 </nav>
@@ -10687,22 +10688,34 @@ setInterval(function(){var t=document.getElementById("qzRewardsTile");if(t&&!t.o
  var v=document.querySelector('video[src="qamarzuna-en.mp4"]');if(!v)return;
  var c=document.createElement("div");c.id="qzVideoCounter";
  c.style.cssText="position:absolute;top:10px;left:10px;background:rgba(18,8,46,.85);color:#fde68a;border:1px solid #facc15;border-radius:999px;padding:6px 12px;font-weight:900;font-size:13px";
- c.textContent="🎁 +15 QZC • شاهد 60 ثانية";
+ c.textContent=localStorage.getItem("qzGuideClaimed")?"✅ استلمت مكافأة الشرح":"🎁 +15 QZC • شاهد الفيديو للنهاية";
  v.parentElement.style.position="relative";v.parentElement.appendChild(c);
  var watched=+localStorage.getItem("qzVideoWatched")||0,last=0;
  v.addEventListener("timeupdate",function(){
    if(v.currentTime>last&&v.currentTime-last<2){watched+=v.currentTime-last;localStorage.setItem("qzVideoWatched",watched);}
    last=v.currentTime;
-   var left=Math.max(0,60-Math.floor(watched));
+   var left=Math.max(0,Math.floor((v.duration||108)-watched));
    c.textContent=left>0?("🎁 +15 QZC • باقي "+left+" ثانية"):"🎁 كملت المشاهدة ✅ اضغط هنا لاستلام +15";
    if(left<=0)c.style.cursor="pointer";
  });
- c.onclick=function(){if(watched<60)return;c.textContent="⏳ جارٍ الاستلام…";
+ c.onclick=function(){if(localStorage.getItem("qzGuideClaimed"))return;if(watched<((v.duration||108)-2))return;c.textContent="⏳ جارٍ الاستلام…";
    window.QamarzunaPi.signIn().then(function(){var tok=(window.QamarzunaPi&&window.QamarzunaPi.apiToken&&window.QamarzunaPi.apiToken())||"";
    var h=location.hostname;var base=(h.indexOf("qamarzuna-test-app")>=0||h.indexOf("qamarzuna5009")>=0)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev";
    return fetch(base+"/api/qzc/action",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({action:"guide"})});})
-   .then(function(r){return r.json()}).then(function(d){c.textContent=d.qzc!==undefined?("✅ كسبت +"+d.points+" QZC • رصيدك "+d.qzc):"حصل خطأ، جرب تاني";})
+   .then(function(r){return r.json()}).then(function(d){if(d.qzc!==undefined)localStorage.setItem("qzGuideClaimed","1");c.textContent=d.qzc!==undefined?("✅ كسبت +"+d.points+" QZC • رصيدك "+d.qzc):"حصل خطأ، جرب تاني";})
    .catch(function(){c.textContent="حصل خطأ، جرب تاني";});};
 })();
-</script><script>setInterval(function(){document.querySelectorAll("button").forEach(function(b){var t=b.textContent.trim();if((t.indexOf("المكافآت")>=0||t.indexOf("شرح التطبيق")>=0)&&b.id!=="qzRewardsTile"&&getComputedStyle(b).position==="fixed")b.style.display="none";});},700);</script></body>
+</script><script>setInterval(function(){document.querySelectorAll("button").forEach(function(b){var t=b.textContent.trim();if((t.indexOf("المكافآت")>=0||t.indexOf("شرح التطبيق")>=0)&&b.id!=="qzRewardsTile"&&getComputedStyle(b).position==="fixed")b.style.display="none";});},700);</script><script>
+(function(){
+ var nav=document.getElementById("qzToolsNav");
+ if(nav)nav.onclick=function(){
+   document.querySelectorAll("button").forEach(function(b){
+     if(b.textContent.indexOf("أدوات")>=0&&b!==nav&&getComputedStyle(b).position==="fixed")b.click();
+   });
+ };
+ setInterval(function(){document.querySelectorAll("button").forEach(function(b){
+   if(b.textContent.indexOf("أدوات")>=0&&b.id!=="qzToolsNav"&&getComputedStyle(b).position==="fixed")b.style.opacity="0";
+ });},700);
+})();
+</script></body>
 </html>
