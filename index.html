@@ -10846,5 +10846,5 @@ setInterval(function(){
  menu.onclick=function(){var show=icons[0].style.display==="none";icons.forEach(function(b){b.style.display=show?"":"none";});};
  row.insertBefore(menu,row.firstChild);
 },800);
-</script></body>
+</script><script>setInterval(function(){document.querySelectorAll("[data-mall-tab=\"admin\"],[data-service-go=\"admin\"]").forEach(function(b){b.style.display="none";});},800);</script></body>
 </html>
