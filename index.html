@@ -10533,7 +10533,7 @@ document.addEventListener("click",function(e){
     setInterval(function(){try{var d=new Date().toISOString().slice(0,10);var k="qzc_browse_count_"+d;var c=+localStorage.getItem(k)||0;if(c>=6)return;var last=+localStorage.getItem("qzc_browse")||0;if(Date.now()-last>=600000)localStorage.setItem(k,c+1);}catch(e){}claim("browse","qzc_browse",10);},60000);
     })();</script><!--QZ-REWARDS-CENTER--><script>(function(){
     var btn=document.createElement("button");btn.id="qzcRewardsBtn";btn.textContent="🎁 المكافآت";
-    btn.style.cssText="position:fixed;top:86px;right:12px;z-index:999998;background:linear-gradient(145deg,#f59e0b,#dc2626);color:#fff;border:3px solid #fff;border-radius:999px;padding:10px 16px;font-weight:900;box-shadow:0 12px 30px rgba(0,0,0,.45)";
+    btn.style.cssText="display:none;position:fixed;top:86px;right:12px;z-index:999998;background:linear-gradient(145deg,#f59e0b,#dc2626);color:#fff;border:3px solid #fff;border-radius:999px;padding:10px 16px;font-weight:900;box-shadow:0 12px 30px rgba(0,0,0,.45)";
     document.body.appendChild(btn);
     var box=document.createElement("div");box.id="qzcRewardsBox";
     box.style.cssText="display:none;position:fixed;inset:0;z-index:999999;background:rgba(2,6,23,.72);padding:18px;box-sizing:border-box";
@@ -10619,7 +10619,8 @@ document.addEventListener("click",function(e){
  '<button data-qzgo="services" style="padding:20px;border-radius:20px;border:1px solid rgba(250,204,21,.45);background:rgba(46,16,101,.85);color:#fff;font-size:18px;font-weight:900">🛠️<br>الخدمات</button>'+
  '<button data-qzgo="mall" style="padding:20px;border-radius:20px;border:1px solid rgba(250,204,21,.45);background:rgba(46,16,101,.85);color:#fff;font-size:18px;font-weight:900">🛍️<br>مول Pi</button>'+
  '<button data-qzgo="games" style="padding:20px;border-radius:20px;border:1px solid rgba(250,204,21,.45);background:rgba(46,16,101,.85);color:#fff;font-size:18px;font-weight:900">🎮<br>الألعاب</button>'+
- '<button data-qzgo="wallet" style="padding:20px;border-radius:20px;border:2px solid #facc15;background:rgba(76,29,149,.95);color:#fde68a;font-size:18px;font-weight:900;box-shadow:0 0 22px rgba(250,204,21,.45)">👛<br>المحفظة</button></div>';
+ '<button id="qzRewardsTile" style="padding:20px;border-radius:20px;border:1px solid rgba(250,204,21,.45);background:linear-gradient(145deg,rgba(245,158,11,.85),rgba(220,38,38,.85));color:#fff;font-size:18px;font-weight:900">🎁<br>المكافآت</button>'+
+  '<button data-qzgo="wallet" style="padding:20px;border-radius:20px;border:2px solid #facc15;background:rgba(76,29,149,.95);color:#fde68a;font-size:18px;font-weight:900;box-shadow:0 0 22px rgba(250,204,21,.45)">👛<br>المحفظة</button></div>';
  document.body.insertBefore(d,document.body.firstChild);
  function show(){var home=document.querySelector('[data-nav="home"],.nav-home');var active=document.querySelector('.active,[aria-current="page"]');d.style.display="block";}
  d.querySelectorAll("[data-qzgo]").forEach(function(b){b.onclick=function(){
@@ -10680,5 +10681,23 @@ document.addEventListener("click",function(e){
  var bar=document.getElementById("qzTicker");
  if(bar)bar.ondblclick=function(){if(owner())document.getElementById("qzOwnerAdmin").click();};
 })();
-</script><script>setInterval(function(){document.querySelectorAll("button,div,span").forEach(function(e){if(e.children.length===0&&/abdh212/.test(e.textContent)&&e.getBoundingClientRect().top<220){var p=e.closest("button")||e;p.style.display="none";}});},1000);</script></body>
+</script><script>setInterval(function(){document.querySelectorAll("button,div,span").forEach(function(e){if(e.children.length===0&&/abdh212/.test(e.textContent)&&e.getBoundingClientRect().top<220){var p=e.closest("button")||e;p.style.display="none";}});},1000);</script><script>
+setInterval(function(){var t=document.getElementById("qzRewardsTile");if(t&&!t.onclick)t.onclick=function(){var b=document.getElementById("qzcRewardsBtn");if(b)b.click();};},800);
+(function(){
+ var v=document.querySelector('video[src="qamarzuna-en.mp4"]');if(!v)return;
+ var c=document.createElement("div");c.id="qzVideoCounter";
+ c.style.cssText="position:absolute;top:10px;left:10px;background:rgba(18,8,46,.85);color:#fde68a;border:1px solid #facc15;border-radius:999px;padding:6px 12px;font-weight:900;font-size:13px";
+ c.textContent="🎁 +15 QZC • شاهد 60 ثانية";
+ v.parentElement.style.position="relative";v.parentElement.appendChild(c);
+ var watched=0,last=0;
+ v.addEventListener("timeupdate",function(){
+   if(v.currentTime>last&&v.currentTime-last<2)watched+=v.currentTime-last;
+   last=v.currentTime;
+   var left=Math.max(0,60-Math.floor(watched));
+   c.textContent=left>0?("🎁 +15 QZC • باقي "+left+" ثانية"):"🎁 كملت المشاهدة ✅ اضغط هنا لاستلام +15";
+   if(left<=0)c.style.cursor="pointer";
+ });
+ c.onclick=function(){if(watched>=60){var g=document.getElementById("qzcGuideBtn");if(g)g.click();}};
+})();
+</script></body>
 </html>
