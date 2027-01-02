@@ -10709,9 +10709,11 @@ setInterval(function(){var t=document.getElementById("qzRewardsTile");if(t&&!t.o
 (function(){
  var nav=document.getElementById("qzToolsNav");
  if(nav)nav.onclick=function(){
+   var panels=[];
    document.querySelectorAll("button").forEach(function(b){
-     if(b.textContent.indexOf("أدوات")>=0&&b!==nav&&getComputedStyle(b).position==="fixed")b.click();
+     if(b.textContent.indexOf("مشاركة مع الأصدقاء")>=0||b.textContent.indexOf("الدعم")>=0)panels.push(b.parentElement);
    });
+   panels.forEach(function(pn){pn.style.display=(pn.style.display==="flex"?"none":"flex");});
  };
  setInterval(function(){document.querySelectorAll("button").forEach(function(b){
    if(b.textContent.indexOf("أدوات")>=0&&b.id!=="qzToolsNav"&&getComputedStyle(b).position==="fixed")b.style.opacity="0";
