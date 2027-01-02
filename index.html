@@ -10697,7 +10697,12 @@ setInterval(function(){var t=document.getElementById("qzRewardsTile");if(t&&!t.o
    c.textContent=left>0?("🎁 +15 QZC • باقي "+left+" ثانية"):"🎁 كملت المشاهدة ✅ اضغط هنا لاستلام +15";
    if(left<=0)c.style.cursor="pointer";
  });
- c.onclick=function(){if(watched>=60){var g=document.getElementById("qzcGuideBtn");if(g)g.click();}};
+ c.onclick=function(){if(watched<60)return;c.textContent="⏳ جارٍ الاستلام…";
+   window.QamarzunaPi.signIn().then(function(){var tok=(window.QamarzunaPi&&window.QamarzunaPi.apiToken&&window.QamarzunaPi.apiToken())||"";
+   var h=location.hostname;var base=(h.indexOf("qamarzuna-test-app")>=0||h.indexOf("qamarzuna5009")>=0)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev";
+   return fetch(base+"/api/qzc/action",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({action:"guide"})});})
+   .then(function(r){return r.json()}).then(function(d){c.textContent=d.qzc!==undefined?("✅ كسبت +"+d.points+" QZC • رصيدك "+d.qzc):"حصل خطأ، جرب تاني";})
+   .catch(function(){c.textContent="حصل خطأ، جرب تاني";});};
 })();
 </script></body>
 </html>
