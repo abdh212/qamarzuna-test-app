@@ -10581,7 +10581,7 @@ document.addEventListener("click",function(e){
       var el=e.target.closest("button,a");if(!el)return;var txt=(el.textContent||"").trim();
       if(/انشر إعلان|نشر إعلان|إعلان خدمة|نشر الخدمة/.test(txt))setTimeout(function(){award("ad")},1500);
       else if(/⭐|★|تقييم/.test(txt))award("rating");
-      else if(/👍|❤️|إعجاب|أعجبني|حب/.test(txt))award("like");
+      else if(el.id!=="qzOwnerAdmin"&&/👍|❤️|إعجاب|أعجبني/.test(txt))award("like");
     },true);
     })();</script><!--QZ-GUIDE-REWARD--><script>(function(){
     var btn=document.createElement("button");btn.id="qzcGuideBtn";btn.textContent="▶️ شرح التطبيق + مكافأة";
