@@ -9301,7 +9301,7 @@ document.addEventListener("click",function(e){
     var isNewEvent=d.state&&d.state.event&&d.state.event!==lastRoomEvent;
     if(isNewEvent)lastRoomEvent=d.state.event;
     var prevPlayers=room&&room.players?room.players.map(function(x){return x.username}):[];
-    room=d;state=d.state;state.over=d.status==="finished";state.busy=false;var spc=overlay.querySelector("#ludoSpecCount");if(spc)spc.textContent=(d.spectators||[]).length;
+    room=d;state=d.state;if(!voice.timer){voicePoll();voice.timer=setInterval(voicePoll,1500);}state.over=d.status==="finished";state.busy=false;var spc=overlay.querySelector("#ludoSpecCount");if(spc)spc.textContent=(d.spectators||[]).length;
     var newPlayers=d.players.filter(function(x){return prevPlayers.indexOf(x.username)<0&&x.color!==d.myColor});
     if(prevPlayers.length&&newPlayers.length){var nb=document.createElement("div");nb.style.cssText="position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:100010;background:#22c55e;color:#052e16;font-weight:900;font-size:20px;padding:16px 26px;border-radius:999px;box-shadow:0 18px 40px rgba(0,0,0,.5)";nb.textContent="🎉 انضم صديق: "+newPlayers.map(function(x){return x.username}).join("، ");document.body.appendChild(nb);setTimeout(function(){nb.remove()},5000);}
     var info=overlay.querySelector("#ludoRoomInfo");
