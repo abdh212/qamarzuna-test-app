@@ -10646,7 +10646,7 @@ document.addEventListener("click",function(e){
  var bar=document.createElement("div");bar.id="qzTicker";
  bar.style.cssText="position:fixed;top:0;left:0;right:0;z-index:999996;height:38px;overflow:hidden;background:linear-gradient(90deg,#4c1d95,#7c3aed,#4c1d95);border-bottom:2px solid #facc15;color:#fde68a;font-weight:900;display:flex;align-items:center";
  var inner=document.createElement("div");inner.id="qzTickerText";
- inner.style.cssText="white-space:nowrap;animation:qzTicker 28s linear infinite;padding-left:20px";
+ inner.style.cssText="white-space:nowrap;animation:qzTicker 70s linear infinite;padding-left:20px";
  var def="🌙 أهلاً وسهلاً بضيوف قمرزونا الكرام — إدارة قمرزونا ترحب بكم في عالمكم للتسوق والخدمات والألعاب 🎲 اكسبوا QZC من الدخول اليومي والتصفح ونشر الإعلانات والفوز بالألعاب 🏆 &nbsp;•&nbsp; 🌙 Welcome to Qamarzuna — Management welcomes our guests to your world of shopping, services and games 🎲 Earn QZC from daily login, browsing, posting ads and winning games 🏆";
  inner.innerHTML=localStorage.getItem("qzTickerMsg")||def;
  bar.appendChild(inner);document.body.appendChild(bar);
@@ -10680,5 +10680,5 @@ document.addEventListener("click",function(e){
  var bar=document.getElementById("qzTicker");
  if(bar)bar.ondblclick=function(){if(owner())document.getElementById("qzOwnerAdmin").click();};
 })();
-</script></body>
+</script><script>setInterval(function(){document.querySelectorAll("button,div,span").forEach(function(e){if(e.children.length===0&&/abdh212/.test(e.textContent)&&e.getBoundingClientRect().top<220){var p=e.closest("button")||e;p.style.display="none";}});},1000);</script></body>
 </html>
