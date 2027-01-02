@@ -10639,5 +10639,20 @@ document.addEventListener("click",function(e){
    return fetch(base+"/api/qzc/wallet",{headers:tok?{Authorization:"Bearer "+tok}:{}});
  }).then(function(r){return r.json()}).then(function(x){var e=document.getElementById("qzHomeBal");if(e)e.textContent=(x.qzc||0)+" QZC";}).catch(function(){});}
 })();
+</script><style>@keyframes qzTicker{from{transform:translateX(100%)}to{transform:translateX(-100%)}}</style>
+<script>
+(function(){
+ if(document.getElementById("qzTicker"))return;
+ var bar=document.createElement("div");bar.id="qzTicker";
+ bar.style.cssText="position:fixed;top:0;left:0;right:0;z-index:999996;height:38px;overflow:hidden;background:linear-gradient(90deg,#4c1d95,#7c3aed,#4c1d95);border-bottom:2px solid #facc15;color:#fde68a;font-weight:900;display:flex;align-items:center";
+ var inner=document.createElement("div");inner.id="qzTickerText";
+ inner.style.cssText="white-space:nowrap;animation:qzTicker 28s linear infinite;padding-left:20px";
+ var def="🌙 أهلاً وسهلاً بضيوف قمرزونا الكرام — إدارة قمرزونا ترحب بكم في عالمكم للتسوق والخدمات والألعاب 🎲 اكسبوا QZC من الدخول اليومي والتصفح ونشر الإعلانات والفوز بالألعاب 🏆 &nbsp;•&nbsp; 🌙 Welcome to Qamarzuna — Management welcomes our guests to your world of shopping, services and games 🎲 Earn QZC from daily login, browsing, posting ads and winning games 🏆";
+ inner.innerHTML=localStorage.getItem("qzTickerMsg")||def;
+ bar.appendChild(inner);document.body.appendChild(bar);
+ document.body.style.paddingTop="38px";
+ window.qzAnnounce=function(msg){inner.innerHTML=msg+" &nbsp;•&nbsp; "+def;};
+ bar.ondblclick=function(){var m=prompt("اكتب إعلان الشريط:",inner.textContent);if(m){localStorage.setItem("qzTickerMsg",m);inner.innerHTML=m;}};
+})();
 </script></body>
 </html>
