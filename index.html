@@ -10477,7 +10477,7 @@ document.addEventListener("click",function(e){
   su.onclick=function(){panel.style.display="none";tg.textContent="🧰 أدوات";if(support)support.click();};
   panel.appendChild(sh);panel.appendChild(su);
   var tg=document.createElement("button");tg.textContent="🧰 أدوات";
-  tg.style.cssText="position:fixed;left:12px;bottom:104px;z-index:10002;padding:12px 18px;border:0;border-radius:999px;background:#111827;color:#fff;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer";
+  tg.style.cssText="position:fixed;left:6px;bottom:6px;z-index:10002;padding:8px 10px;border:0;border-radius:14px;background:transparent;color:#fff;font-weight:900;font-size:12px;cursor:pointer";
   tg.onclick=function(){var open=panel.style.display!=="flex";panel.style.display=open?"flex":"none";tg.textContent=open?"✕ إغلاق":"🧰 أدوات";};
   document.body.appendChild(panel);document.body.appendChild(tg);
 })();
@@ -10689,9 +10689,9 @@ setInterval(function(){var t=document.getElementById("qzRewardsTile");if(t&&!t.o
  c.style.cssText="position:absolute;top:10px;left:10px;background:rgba(18,8,46,.85);color:#fde68a;border:1px solid #facc15;border-radius:999px;padding:6px 12px;font-weight:900;font-size:13px";
  c.textContent="🎁 +15 QZC • شاهد 60 ثانية";
  v.parentElement.style.position="relative";v.parentElement.appendChild(c);
- var watched=0,last=0;
+ var watched=+localStorage.getItem("qzVideoWatched")||0,last=0;
  v.addEventListener("timeupdate",function(){
-   if(v.currentTime>last&&v.currentTime-last<2)watched+=v.currentTime-last;
+   if(v.currentTime>last&&v.currentTime-last<2){watched+=v.currentTime-last;localStorage.setItem("qzVideoWatched",watched);}
    last=v.currentTime;
    var left=Math.max(0,60-Math.floor(watched));
    c.textContent=left>0?("🎁 +15 QZC • باقي "+left+" ثانية"):"🎁 كملت المشاهدة ✅ اضغط هنا لاستلام +15";
