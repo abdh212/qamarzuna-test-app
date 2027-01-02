@@ -9608,7 +9608,7 @@ document.addEventListener("click",function(e){
         wrap2.innerHTML='<video id="voice-video-me" autoplay playsinline muted style="width:130px;height:130px;object-fit:cover;border-radius:18px;border:3px solid #22c55e;background:#000"></video><div style="font-size:13px;font-weight:800">انت 📹</div>';
         box2.appendChild(wrap2);var mv=wrap2.querySelector("video");mv.srcObject=stream;mv.play().catch(function(){});}}
       voiceInfo(video?"📹 كاميرتك شغالة مباشر، مستني صحابك…":"🎙️ مايكك شغال، مستني صحابك يشغلوا مايكهم…");
-      voiceSend("hello",null,{});
+      Object.keys(voice.peers).forEach(function(n){try{voice.peers[n].close()}catch(e){}delete voice.peers[n]});voiceSend("hello",null,{});if(room&&room.players)room.players.forEach(function(pl){var me=window.QamarzunaPi&&window.QamarzunaPi.apiUser&&window.QamarzunaPi.apiUser();if(!me||pl.username!==me.username)voiceOffer(pl.username)});
       voicePoll();
       voice.timer=setInterval(voicePoll,1500);
     }).catch(function(){alert("لازم توافق على إذن المايك والكاميرا عشان يشتغلوا");});
