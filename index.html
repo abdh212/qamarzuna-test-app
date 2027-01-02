@@ -8972,7 +8972,7 @@ document.addEventListener("click",function(e){
     var grid=document.getElementById("realListingsGrid");
     var status=document.getElementById("realListingsStatus");
     if(!panel||!grid||!status)return;
-    ["realListingsPanel","realAdPanel","myAdsPanel","messagesPanel","adminPanel"].forEach(function(id){
+    ["realListingsPanel","realAdPanel","myAdsPanel","messagesPanel"].forEach(function(id){
       var el=document.getElementById(id);if(el)el.style.display=(id==="realListingsPanel")?"":"none";});
     status.textContent="جارٍ تحميل إعلانات فئة "+name+"…";grid.innerHTML="";
     panel.scrollIntoView({behavior:"smooth"});
@@ -8986,7 +8986,7 @@ document.addEventListener("click",function(e){
           b.textContent="انشر أول إعلان في "+name;
           b.onclick=function(){
             var pub=document.getElementById("realAdPanel");
-            ["realListingsPanel","realAdPanel","myAdsPanel","messagesPanel","adminPanel"].forEach(function(id){
+            ["realListingsPanel","realAdPanel","myAdsPanel","messagesPanel"].forEach(function(id){
               var el=document.getElementById(id);if(el)el.style.display=(id==="realAdPanel")?"":"none";});
             var sel=document.getElementById("realAdCategory");if(sel)sel.value=cat;
             if(pub)pub.scrollIntoView({behavior:"smooth"});
@@ -10793,5 +10793,47 @@ document.addEventListener("click",function(e){
    var r=document.getElementById("adminRefresh");if(r)r.click();
  };
 })();
+</script><script>
+document.addEventListener("click",function(e){
+ var b=e.target.closest("#qzAdminNav");if(!b)return;
+ e.preventDefault();e.stopPropagation();
+ var old=document.getElementById("qzAdminOverlay");if(old)old.remove();
+ var o=document.createElement("div");o.id="qzAdminOverlay";
+ o.style.cssText="position:fixed;inset:64px 10px 92px 10px;z-index:999999;overflow:auto;background:#1e1b4b;border:3px solid #facc15;border-radius:24px;padding:18px;color:#fff";
+ o.innerHTML='<h2 style="text-align:center;color:#facc15">👑 الإدارة والتحكم</h2>'+
+ '<button id="qzTickerWrite" style="width:100%;margin:12px 0;background:linear-gradient(135deg,#facc15,#f59e0b);color:#1e1b4b;border:0;border-radius:999px;padding:14px;font-weight:900">📢 اكتب إعلان الشريط المتحرك</button>'+
+ '<div id="qzAdminPendingBox">جارٍ تحميل الإعلانات المنتظرة…</div>'+
+ '<button id="qzAdminOverlayClose" style="width:100%;margin-top:16px;background:#dc2626;color:#fff;border:0;border-radius:999px;padding:14px;font-weight:900">✕ إغلاق</button>';
+ document.body.appendChild(o);
+ document.getElementById("qzAdminOverlayClose").onclick=function(){o.remove();};
+ document.getElementById("qzTickerWrite").onclick=function(){
+   var m=prompt("اكتب إعلان الشريط المتحرك:");if(!m)return;
+   localStorage.setItem("qzTickerMsg",m);
+   var t=document.getElementById("qzTickerText");if(t)t.innerHTML=m;
+   alert("✅ اتنشر إعلانك في الشريط");
+ };
+ var tok=(window.QamarzunaPi&&window.QamarzunaPi.apiToken&&window.QamarzunaPi.apiToken())||"";
+ var h=location.hostname;
+ var base=(h.indexOf("qamarzuna-test-app")>=0||h.indexOf("qamarzuna5009")>=0)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev";
+ fetch(base+"/api/admin/listings/pending",{headers:{Authorization:"Bearer "+tok}})
+ .then(function(r){return r.json()}).then(function(d){
+   var box=document.getElementById("qzAdminPendingBox");if(!box)return;
+   var items=d.listings||d.items||[];
+   if(!items.length){box.innerHTML="✅ مفيش إعلانات منتظرة الموافقة دلوقتي.";return;}
+   box.innerHTML=items.map(function(a){
+     return '<div style="background:rgba(255,255,255,.08);border:1px solid #facc15;border-radius:16px;padding:12px;margin:10px 0"><b>'+a.title+'</b><p>'+(a.description||"")+'</p>'+
+     '<button data-approve="'+a.id+'" style="background:#16a34a;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:900;margin:4px">✅ قبول</button>'+
+     '<button data-reject="'+a.id+'" style="background:#dc2626;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:900;margin:4px">❌ رفض</button></div>';
+   }).join("");
+   box.querySelectorAll("[data-approve],[data-reject]").forEach(function(btn){
+     btn.onclick=function(){
+       var id=btn.getAttribute("data-approve")||btn.getAttribute("data-reject");
+       var act=btn.hasAttribute("data-approve")?"approve":"reject";
+       fetch(base+"/api/admin/listings/"+id+"/"+act,{method:"POST",headers:{Authorization:"Bearer "+tok}})
+       .then(function(){btn.closest("div").remove();alert(act==="approve"?"✅ اتقبل الإعلان":"❌ اترفض الإعلان");});
+     };
+   });
+ }).catch(function(){var box=document.getElementById("qzAdminPendingBox");if(box)box.textContent="تعذر تحميل الإعلانات المنتظرة دلوقتي.";});
+},true);
 </script></body>
 </html>
