@@ -10593,5 +10593,40 @@ document.addEventListener("click",function(e){
       .then(function(r){return r.json()}).then(function(d){alert(d.qzc!==undefined?("🌙 كسبت +"+d.points+" QZC\nرصيدك "+d.qzc):("خطأ: "+JSON.stringify(d)));box.style.display="none";}).catch(function(){alert("حصل خطأ، جرب تاني");});}).catch(function(){alert("سجل دخول Pi الأول");});
     };
     setInterval(function(){var home=document.querySelector('.nav-btn[data-go="home"]');btn.style.display=(home&&home.classList.contains("on"))?"":"none";},500);
-    })();</script></body>
+    })();</script><script>
+(function(){
+ if(document.getElementById("qzVideoHome"))return;
+ var d=document.createElement("div");d.id="qzVideoHome";
+ d.style.cssText="position:relative;z-index:5;margin:86px 14px 14px;padding:18px;border-radius:26px;background:linear-gradient(160deg,rgba(76,29,149,.72),rgba(18,8,46,.92));border:1.5px solid rgba(250,204,21,.55);box-shadow:0 14px 44px rgba(0,0,0,.55);color:#fff;font-family:inherit";
+ d.innerHTML='<div style="font-size:15px;opacity:.85">Qamarzuna 🌙 قمرزونا</div>'+
+ '<div style="font-size:26px;font-weight:900;color:#fde68a;margin:4px 0">مساء الخير 👋</div>'+
+ '<div style="opacity:.85;font-size:14px">أهلاً بيك في عالمك للتسوق والخدمات</div>'+
+ '<div style="margin-top:14px;padding:16px;border-radius:20px;background:linear-gradient(135deg,#4c1d95,#1e1b4b);border:1px solid rgba(250,204,21,.6);display:flex;justify-content:space-between;align-items:center">'+
+ '<div><div style="font-size:13px;opacity:.85">رصيد المحفظة</div><div id="qzHomeBal" style="font-size:26px;font-weight:900;color:#facc15">… QZC</div></div>'+
+ '<div style="font-size:54px">🪙</div></div>'+
+ '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px">'+
+ '<button data-qzgo="services" style="padding:20px;border-radius:20px;border:1px solid rgba(250,204,21,.45);background:rgba(46,16,101,.85);color:#fff;font-size:18px;font-weight:900">🛠️<br>الخدمات</button>'+
+ '<button data-qzgo="mall" style="padding:20px;border-radius:20px;border:1px solid rgba(250,204,21,.45);background:rgba(46,16,101,.85);color:#fff;font-size:18px;font-weight:900">🛍️<br>مول Pi</button>'+
+ '<button data-qzgo="games" style="padding:20px;border-radius:20px;border:1px solid rgba(250,204,21,.45);background:rgba(46,16,101,.85);color:#fff;font-size:18px;font-weight:900">🎮<br>الألعاب</button>'+
+ '<button data-qzgo="wallet" style="padding:20px;border-radius:20px;border:2px solid #facc15;background:rgba(76,29,149,.95);color:#fde68a;font-size:18px;font-weight:900;box-shadow:0 0 22px rgba(250,204,21,.45)">👛<br>المحفظة</button></div>';
+ document.body.insertBefore(d,document.body.firstChild);
+ function show(){var home=document.querySelector('[data-nav="home"],.nav-home');var active=document.querySelector('.active,[aria-current="page"]');d.style.display="block";}
+ d.querySelectorAll("[data-qzgo]").forEach(function(b){b.onclick=function(){
+   var map={services:"الخدمات",mall:"مول Pi",games:"الألعاب",wallet:"المحفظة"};
+   var label=map[b.getAttribute("data-qzgo")];
+   var btns=document.querySelectorAll("button");for(var i=0;i<btns.length;i++){if(btns[i]!==b&&btns[i].textContent.indexOf(label)>-1&&btns[i].getBoundingClientRect().bottom>innerHeight-140){btns[i].click();break;}}
+   d.style.display=b.getAttribute("data-qzgo")==="wallet"?"block":"none";
+ };});
+ setInterval(function(){
+   var navBtns=[].slice.call(document.querySelectorAll("button")).filter(function(x){return x.getBoundingClientRect().bottom>innerHeight-140});
+   var homeActive=navBtns.some(function(x){return x.textContent.indexOf("الرئيسية")>-1&&(x.className.indexOf("active")>-1||getComputedStyle(x).color==="rgb(45, 212, 191)")});
+   if(homeActive)d.style.display="block";
+ },1200);
+ if(window.QamarzunaPi&&window.QamarzunaPi.signIn){window.QamarzunaPi.signIn().then(function(){
+   var tok=window.QamarzunaPi.apiToken&&window.QamarzunaPi.apiToken();
+   var base=(location.hostname.indexOf("test")>-1||location.hostname.indexOf("qamarzuna5009")>-1)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev";
+   return fetch(base+"/api/qzc/wallet",{headers:tok?{Authorization:"Bearer "+tok}:{}});
+ }).then(function(r){return r.json()}).then(function(x){var e=document.getElementById("qzHomeBal");if(e)e.textContent=(x.qzc||0)+" QZC";}).catch(function(){});}
+})();
+</script></body>
 </html>
