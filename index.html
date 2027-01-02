@@ -9585,7 +9585,7 @@ document.addEventListener("click",function(e){
   }
   function voiceToggle(video){
     var btn=overlay.querySelector("#ludoMic");
-    if(voice.on){
+    if(voice.on&&!(video&&voice.stream&&!voice.stream.getVideoTracks().length)){
       voice.on=false;
       voiceSend("bye",null,{});
       Object.keys(voice.peers).forEach(function(k){voice.peers[k].close();});
