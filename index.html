@@ -10468,6 +10468,7 @@ document.addEventListener("click",function(e){
       location.href=u;
     };});
   }
+  window.openShare=openShare;
   var panel=document.createElement("div");
   panel.style.cssText="position:fixed;left:12px;bottom:84px;z-index:10001;display:none;flex-direction:column;gap:8px;align-items:flex-start";
   var sh=document.createElement("button");sh.textContent="📤 مشاركة مع الأصدقاء";
@@ -10719,13 +10720,13 @@ setInterval(function(){var t=document.getElementById("qzRewardsTile");if(t&&!t.o
    if(b.textContent.indexOf("أدوات")>=0&&b.id!=="qzToolsNav"&&getComputedStyle(b).position==="fixed")b.style.opacity="0";
  });},700);
 })();
-</script><script>setInterval(function(){var h=document.getElementById("qzVideoHome");var home=document.querySelector('.nav-btn[data-go="home"]');if(h)h.style.display=(home&&home.classList.contains("on"))?"":"none";},500);</script><script>setInterval(function(){document.querySelectorAll("button").forEach(function(b){if(b.textContent.indexOf("مشاركة مع الأصدقاء")>=0){var pn=b.parentElement;if(!pn.dataset.qzOpen)pn.style.display="none";}});},600);</script><script>
+</script><script>setInterval(function(){var h=document.getElementById("qzVideoHome");var home=document.querySelector('.nav-btn[data-go="home"]');if(h)h.style.display=(home&&home.classList.contains("on"))?"":"none";},500);</script><script>
 (function(){
  // remove duplicate floating tools panels/buttons, keep nav tools only
  setInterval(function(){
    document.querySelectorAll("button").forEach(function(b){
      var t=b.textContent;
-     if((t.indexOf("مشاركة مع الأصدقاء")>=0||t.trim()==="🎧 الدعم")&&!b.dataset.qzKeep){
+     if((t.indexOf("مشاركة مع الأصدقاء")>=0||t.trim()==="🎧 الدعم")&&!b.closest("#qzToolsMenu")){
        var pn=b.parentElement; if(pn&&pn!==document.body)pn.remove(); else b.remove();
      }
      if(t.indexOf("أدوات")>=0&&b.id!=="qzToolsNav"&&getComputedStyle(b).position==="fixed")b.remove();
@@ -10735,12 +10736,12 @@ setInterval(function(){var t=document.getElementById("qzRewardsTile");if(t&&!t.o
  if(nav)nav.onclick=function(){
    var old=document.getElementById("qzToolsMenu");
    if(old){old.remove();return;}
-   var m=document.createElement("div");m.id="qzToolsMenu";
+   var m=document.createElement("div");m.id="qzToolsMenu";m.dataset.qzOpen="1";
    m.style.cssText="position:fixed;left:12px;bottom:84px;z-index:10003;display:flex;flex-direction:column;gap:8px";
-   m.innerHTML='<button data-qzkeep="1" style="padding:12px 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;font-weight:900">📤 مشاركة مع الأصدقاء</button><button data-qzkeep="1" style="padding:12px 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#14b8a6,#f59e0b);color:#fff;font-weight:900">🎧 الدعم</button>';
+   m.innerHTML='<button data-qzkeep="1" style="padding:12px 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;font-weight:900">📤 مشاركة مع الأصدقاء</button><button data-qzkeep="1" style="padding:12px 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#14b8a6,#f59e0b);color:#fff;font-weight:900">🎧 الدعم</button><button style="padding:10px 18px;border:0;border-radius:999px;background:#111827;color:#fff;font-weight:900">✕ إغلاق</button>';
    m.children[0].dataset.qzKeep="1";m.children[1].dataset.qzKeep="1";
-   m.children[0].onclick=function(){m.remove();if(window.openShare)openShare();};
-   m.children[1].onclick=function(){m.remove();var sup=document.querySelector('[data-support],#supportBtn');if(sup)sup.click();};
+   m.children[0].onclick=function(){m.remove();if(window.openShare)window.openShare();};
+   m.children[2].onclick=function(){m.remove();};m.children[1].onclick=function(){m.remove();var sup=document.getElementById('supportFab');if(sup)sup.click();};
    document.body.appendChild(m);
  };
 })();
