@@ -3390,7 +3390,7 @@ input,select,textarea{background:rgba(18,8,46,.85)!important;color:#fff!importan
     <button class="nav-btn" data-go="pimall"><svg><use href="#i-store"/></svg>مول Pi</button>
     <button class="nav-btn" data-go="services"><svg><use href="#i-services"/></svg>الخدمات</button>
     <button class="nav-btn" data-go="games"><svg><use href="#i-game"/></svg>الألعاب</button>
-    <button class="nav-btn" id="qzToolsNav" type="button"><span style="font-size:22px;line-height:1">🧰</span>أدوات</button>
+    <button class="nav-btn" id="qzAdminNav" type="button" style="display:none"><span style="font-size:22px;line-height:1">👑</span>الإدارة والتحكم</button>
     <button class="nav-btn" id="qzcNavBtn" type="button"><span style="font-size:22px;line-height:1">🌙</span>المحفظة</button>
   </div>
 </nav>
@@ -10755,5 +10755,25 @@ document.addEventListener("click",function(e){
      var r=document.getElementById("adminRefresh");if(r)r.click();}
  },300);
 });
+</script><script>
+(function(){
+ function owner(){try{var u=(window.QamarzunaPi&&window.QamarzunaPi.apiUser&&window.QamarzunaPi.apiUser())||null;return u&&(u.pi_username==="abdh212"||u.role==="admin");}catch(e){return false}}
+ setInterval(function(){var b=document.getElementById("qzAdminNav");if(b)b.style.display=owner()?"":"none";
+   var old=document.getElementById("qzOwnerAdmin");if(old)old.style.display="none";},800);
+ var nav=document.getElementById("qzAdminNav");
+ if(nav)nav.onclick=function(){
+   var panel=document.getElementById("adminPanel");
+   if(panel){panel.hidden=false;panel.style.display="block";
+     if(!document.getElementById("qzTickerEdit2")){
+       var eb=document.createElement("button");eb.id="qzTickerEdit2";eb.textContent="📢 اكتب إعلان الشريط المتحرك";
+       eb.style.cssText="width:100%;margin:10px 0;background:linear-gradient(135deg,#facc15,#f59e0b);color:#1e1b4b;border:0;border-radius:999px;padding:12px;font-weight:900";
+       eb.onclick=function(){var m=prompt("اكتب إعلان الشريط المتحرك:");if(m){localStorage.setItem("qzTickerMsg",m);var t=document.getElementById("qzTickerText");if(t)t.innerHTML=m;alert("✅ اتنشر إعلانك في الشريط");}};
+       panel.insertBefore(eb,panel.firstChild);
+     }
+     var r=document.getElementById("adminRefresh");if(r)r.click();
+     panel.scrollIntoView({behavior:"smooth"});
+   }
+ };
+})();
 </script></body>
 </html>
