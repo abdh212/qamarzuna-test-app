@@ -9600,7 +9600,7 @@ document.addEventListener("click",function(e){
     if(!room){alert("ادخل غرفة الأول");return;}
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert("المتصفح ده مش بيدعم المايك");return;}
     navigator.mediaDevices.getUserMedia(video?{audio:true,video:{facingMode:"user",width:{ideal:480},height:{ideal:480}}}:{audio:true}).then(function(stream){
-      voice.stream=stream;voice.on=true;voice.lastId=0;
+      voice.stream=stream;voice.on=true;
       btn.textContent="🔇 اقفل المايك";
       var camBtn2=overlay.querySelector("#ludoCam");if(camBtn2)camBtn2.textContent=video?"📹 الكاميرا شغالة — اقفل":"📹 كاميرا مباشر";
       if(video){var box2=overlay.querySelector("#ludoVideos");if(box2&&!document.getElementById("voice-video-me")){
@@ -10873,8 +10873,8 @@ setInterval(function(){
      document.getElementById("qzChatMsgs").innerHTML+='<div>💬 '+v+'</div>';
      document.getElementById("qzChatInput").value="";
    };
-   document.getElementById("qzChatAddFriend").onclick=function(){var n=prompt("اسم صديقك في Pi:");if(n)alert("✅ اتبعت طلب صداقة لـ "+n);};document.getElementById("qzChatMic").onclick=function(){alert("🎙️ الصوت هيشتغل مع أعضاء الغرفة بعد دخول الكود");};
-   document.getElementById("qzChatCam").onclick=function(){alert("📹 الكاميرا هتشتغل مع أعضاء الغرفة بعد دخول الكود");};
+   document.getElementById("qzChatAddFriend").onclick=function(){var n=prompt("اسم صديقك في Pi:");if(n)alert("✅ اتبعت طلب صداقة لـ "+n);};document.getElementById("qzChatMic").onclick=function(){navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){window.__qzChatStream=st;alert("🎙️ المايك شغال");}).catch(function(){alert("وافق على إذن المايك");});};
+   document.getElementById("qzChatCam").onclick=function(){navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:"user"}}).then(function(st){window.__qzChatStream=st;var v=document.createElement("video");v.autoplay=true;v.playsInline=true;v.muted=true;v.srcObject=st;v.style.cssText="width:180px;height:180px;object-fit:cover;border-radius:20px;border:3px solid #22c55e;margin:10px auto;display:block";document.getElementById("qzChatMsgs").prepend(v);}).catch(function(){alert("وافق على إذن الكاميرا والمايك");});};
  };
  document.body.appendChild(b);
 },1000);
