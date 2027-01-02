@@ -10654,5 +10654,31 @@ document.addEventListener("click",function(e){
  window.qzAnnounce=function(msg){inner.innerHTML=msg+" &nbsp;•&nbsp; "+def;};
  bar.ondblclick=function(){var m=prompt("اكتب إعلان الشريط:",inner.textContent);if(m){localStorage.setItem("qzTickerMsg",m);inner.innerHTML=m;}};
 })();
+</script><script>
+(function(){
+ function owner(){try{var u=JSON.parse(localStorage.getItem("qamarzuna_user")||"null");return u&&(u.pi_username==="abdh212"||u.username==="abdh212"||u.role==="admin");}catch(e){return false}}
+ function add(){
+  if(!owner()||document.getElementById("qzOwnerAdmin"))return;
+  var b=document.createElement("button");b.id="qzOwnerAdmin";b.textContent="👑 إدارة صاحب التطبيق";
+  b.style.cssText="position:fixed;top:44px;left:12px;z-index:999998;background:linear-gradient(135deg,#facc15,#f59e0b);color:#1e1b4b;border:2px solid #fff;border-radius:999px;padding:9px 16px;font-weight:900;box-shadow:0 10px 26px rgba(0,0,0,.5)";
+  b.onclick=function(){
+    var panel=document.getElementById("adminPanel");
+    if(panel){panel.hidden=false;panel.style.display="block";
+      if(!document.getElementById("qzTickerEdit")){
+        var eb=document.createElement("button");eb.id="qzTickerEdit";eb.textContent="📢 اكتب إعلان الشريط المتحرك";
+        eb.style.cssText="width:100%;margin:10px 0;background:linear-gradient(135deg,#facc15,#f59e0b);color:#1e1b4b;border:0;border-radius:999px;padding:12px;font-weight:900";
+        eb.onclick=function(){var m=prompt("اكتب إعلان الشريط المتحرك:");if(m){localStorage.setItem("qzTickerMsg",m);var t=document.getElementById("qzTickerText");if(t)t.innerHTML=m;alert("✅ اتنشر إعلانك في الشريط");}};
+        panel.insertBefore(eb,panel.firstChild);
+      }
+      var r=document.getElementById("adminRefresh");if(r)r.click();
+      panel.scrollIntoView({behavior:"smooth"});
+    }
+  };
+  document.body.appendChild(b);
+ }
+ setInterval(add,1500);add();
+ var bar=document.getElementById("qzTicker");
+ if(bar)bar.ondblclick=function(){if(owner())document.getElementById("qzOwnerAdmin").click();};
+})();
 </script></body>
 </html>
