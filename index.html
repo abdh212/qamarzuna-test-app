@@ -10704,5 +10704,5 @@ setInterval(function(){var t=document.getElementById("qzRewardsTile");if(t&&!t.o
    .then(function(r){return r.json()}).then(function(d){c.textContent=d.qzc!==undefined?("✅ كسبت +"+d.points+" QZC • رصيدك "+d.qzc):"حصل خطأ، جرب تاني";})
    .catch(function(){c.textContent="حصل خطأ، جرب تاني";});};
 })();
-</script></body>
+</script><script>setInterval(function(){document.querySelectorAll("button").forEach(function(b){var t=b.textContent.trim();if((t.indexOf("المكافآت")>=0||t.indexOf("شرح التطبيق")>=0)&&b.id!=="qzRewardsTile"&&getComputedStyle(b).position==="fixed")b.style.display="none";});},700);</script></body>
 </html>
