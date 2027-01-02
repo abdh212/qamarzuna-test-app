@@ -10659,7 +10659,7 @@ document.addEventListener("click",function(e){
 })();
 </script><script>
 (function(){
- function owner(){try{var u=JSON.parse(localStorage.getItem("qamarzuna_user")||"null");return u&&(u.pi_username==="abdh212"||u.username==="abdh212"||u.role==="admin");}catch(e){return false}}
+ function owner(){try{var u=(window.QamarzunaPi&&window.QamarzunaPi.apiUser&&window.QamarzunaPi.apiUser())||JSON.parse(localStorage.getItem("qamarzuna_user")||"null");return u&&(u.pi_username==="abdh212"||u.username==="abdh212"||u.role==="admin");}catch(e){return false}}
  function add(){
   if(!owner()||document.getElementById("qzOwnerAdmin"))return;
   var b=document.createElement("button");b.id="qzOwnerAdmin";b.textContent="👑 إدارة صاحب التطبيق";
@@ -10745,5 +10745,15 @@ setInterval(function(){var t=document.getElementById("qzRewardsTile");if(t&&!t.o
    document.body.appendChild(m);
  };
 })();
+</script><script>
+document.addEventListener("click",function(e){
+ var b=e.target.closest('[data-mall-tab="admin"],[data-service-go="admin"]');
+ if(!b)return;
+ setTimeout(function(){
+   var panel=document.getElementById("adminPanel");
+   if(panel){panel.hidden=false;panel.style.display="block";panel.scrollIntoView({behavior:"smooth"});
+     var r=document.getElementById("adminRefresh");if(r)r.click();}
+ },300);
+});
 </script></body>
 </html>
