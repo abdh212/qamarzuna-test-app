@@ -9616,11 +9616,11 @@ document.addEventListener("click",function(e){
   function open(){
     if(!overlay){
       overlay=document.createElement("div");
-      overlay.style.cssText="position:fixed;inset:0;z-index:100001;background:radial-gradient(ellipse at 50% -10%,#4c1d95,#2e1065 40%,#12082e 80%);overflow:auto;padding:10px;color:#fff";
+      overlay.style.cssText="position:fixed;inset:0;z-index:100001;background:radial-gradient(ellipse at 50% -10%,#4c1d95,#2e1065 40%,#12082e 80%);overflow:auto;padding:46px 6px 6px;color:#fff";
       overlay.innerHTML='<style>@keyframes ludoPulse{from{scale:1}to{scale:1.22}}@keyframes ludoDiceRoll{0%{transform:rotate(-8deg) translateY(0)}35%{transform:rotate(38deg) translateY(-16px)}70%{transform:rotate(-24deg) translateY(2px)}100%{transform:rotate(-8deg) translateY(0)}}</style>'+
       '<div style="max-width:min(98vw,640px);margin:0 auto">'+
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font-size:22px;font-weight:900;color:#fde68a">🌙 Qamarzuna <span style="font-size:13px;color:#fff;opacity:.85">قمرزونا</span></div><div style="background:rgba(18,8,46,.85);border:1px solid rgba(250,204,21,.6);border-radius:999px;padding:7px 14px;font-weight:900;color:#facc15">🪙 QZC</div></div>'+
-      '<div style="display:flex;justify-content:center;gap:6px;margin:6px 0 12px;flex-wrap:nowrap">'+[['🎁','ludoIconGift'],['👀','ludoIconSpec'],['🎧','ludoIconAv'],['💬','ludoIconChat'],['🎙️','ludoIconMic'],['👥','ludoIconRoom']].map(function(x){return '<button id="'+x[1]+'" style="width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:linear-gradient(145deg,#4c1d95,#1e1b4b);border:1.5px solid rgba(250,204,21,.55);box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer">'+x[0]+'</button>'}).join('')+'<button id="ludoStartGameTop" style="height:42px;padding:0 10px;border-radius:999px;background:linear-gradient(135deg,#facc15,#f59e0b);color:#1e1b4b;border:2px solid #fde68a;font-weight:900;font-size:15px;box-shadow:0 0 20px rgba(250,204,21,.5);cursor:pointer">▶ Start</button></div>'+
+
+      '<div style="display:flex;justify-content:center;gap:6px;margin:6px 0 12px;flex-wrap:nowrap">'+[[['👀','ludoIconSpec'],['🎧','ludoIconAv'],['💬','ludoIconChat'],['🎙️','ludoIconMic'],['👥','ludoIconRoom']].map(function(x){return '<button id="'+x[1]+'" style="width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:linear-gradient(145deg,#4c1d95,#1e1b4b);border:1.5px solid rgba(250,204,21,.55);box-shadow:0 6px 18px rgba(0,0,0,.5);cursor:pointer">'+x[0]+'</button>'}).join('')+'<button id="ludoStartGameTop" style="height:42px;padding:0 10px;border-radius:999px;background:linear-gradient(135deg,#facc15,#f59e0b);color:#1e1b4b;border:2px solid #fde68a;font-weight:900;font-size:15px;box-shadow:0 0 20px rgba(250,204,21,.5);cursor:pointer">▶ Start</button></div>'+
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0;color:#fde68a">🎲 لودو قمرزونا</h2>'+
       '<button id="ludoClose" style="background:#fff;color:#1e1b4b;border:0;border-radius:999px;padding:9px 18px;font-weight:900">✕ إغلاق</button></div>'+
       ''+
@@ -10835,5 +10835,16 @@ document.addEventListener("click",function(e){
    });
  }).catch(function(){var box=document.getElementById("qzAdminPendingBox");if(box)box.textContent="تعذر تحميل الإعلانات المنتظرة دلوقتي.";});
 },true);
+</script><script>
+setInterval(function(){
+ var icons=["ludoIconSpec","ludoIconAv","ludoIconChat","ludoIconMic","ludoIconRoom"].map(function(id){return document.getElementById(id)}).filter(Boolean);
+ if(!icons.length||document.getElementById("ludoMenuBtn"))return;
+ var row=icons[0].parentNode;
+ var menu=document.createElement("button");menu.id="ludoMenuBtn";menu.textContent="☰";
+ menu.style.cssText="width:42px;height:42px;border-radius:50%;font-size:22px;background:linear-gradient(145deg,#4c1d95,#1e1b4b);color:#facc15;border:1.5px solid rgba(250,204,21,.55);cursor:pointer";
+ icons.forEach(function(b){b.style.display="none";});
+ menu.onclick=function(){var show=icons[0].style.display==="none";icons.forEach(function(b){b.style.display=show?"":"none";});};
+ row.insertBefore(menu,row.firstChild);
+},800);
 </script></body>
 </html>
