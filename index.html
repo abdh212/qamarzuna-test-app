@@ -51,14 +51,14 @@ function waitForSdk(){
 function ensureReady(){
   if(!initPromise){
     initPromise=waitForSdk()
-      .then(function(Pi){var test=/qamarzuna-test-app|qamarzuna5009/.test(location.hostname);return Pi.init({version:"2.0",sandbox:test})})
+      .then(function(Pi){var test=/qamarzuna-test-app-only/.test(location.hostname);return Pi.init({version:"2.0",sandbox:test})})
       .catch(function(e){initPromise=null;throw e});
   }
   return initPromise;
 }
 function exchangeAccessToken(accessToken){
   if(/qamarzuna-test-app|qamarzuna5009|qamarzuna5919|qamarzuna-prod-app/.test(location.hostname)){
-    return fetch((/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev")+"/api/auth/pi",{
+    return fetch((/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev")+"/api/auth/pi",{
       method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({accessToken:accessToken})
     }).then(function(r){if(!r.ok)throw new Error("QAMARZUNA_API_AUTH_FAILED_"+r.status);return r.json()})
@@ -78,7 +78,7 @@ function exchangeAccessToken(accessToken){
     /* Session token stays in memory only; never persisted. */
     sessionToken=data.sessionToken;
     verifiedUser={uid:data.user.uid,username:data.user.username};
-    return fetch((/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev")+"/api/auth/pi",{
+    return fetch((/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev")+"/api/auth/pi",{
       method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({accessToken:accessToken})
     }).then(function(r){if(!r.ok)throw new Error("QAMARZUNA_API_AUTH_FAILED_"+r.status);return r.json()})
@@ -7992,7 +7992,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
 </script>
 <script>
 (function(){
-  var API=(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
+  var API=(/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
   var status=document.getElementById("realListingsStatus");
   var grid=document.getElementById("realListingsGrid");
   if(!status||!grid)return;
@@ -8013,7 +8013,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
 </script>
 <script>
 (function(){
-  var API=(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
+  var API=(/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
   var form=document.getElementById("realAdForm"),status=document.getElementById("realAdStatus");
   if(!form)return;
   function token(){return window.QamarzunaPi&&window.QamarzunaPi.apiToken?window.QamarzunaPi.apiToken():null}
@@ -8049,7 +8049,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
 </script>
 <script>
 (function(){
-  var API=(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
+  var API=(/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
   var panel=document.getElementById("adminPanel"),box=document.getElementById("adminPending"),
       status=document.getElementById("adminStatus"),refreshBtn=document.getElementById("adminRefresh");
   if(!panel)return;
@@ -8092,7 +8092,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
 </script>
 <script>
 (function(){
-  var API=(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
+  var API=(/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
   var myStatus=document.getElementById("myAdsStatus"),myList=document.getElementById("myAdsList"),
       msgStatus=document.getElementById("messagesStatus"),convList=document.getElementById("conversationsList"),
       threadBox=document.getElementById("threadBox"),threadTitle=document.getElementById("threadTitle"),
@@ -8225,7 +8225,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
 </script>
 <script>
 (function(){
-  var API=(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
+  var API=(/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
   var status=document.getElementById("serviceListingsStatus"),grid=document.getElementById("serviceListingsGrid");
   if(!status||!grid)return;
   function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -8399,7 +8399,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
     var read=localStorage.getItem("qamarNotifyRead")||"";
     setBadges(items.filter(function(x){return read.indexOf(x.id)<0}).length);
   }
-  fetch((/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev")+"/api/listings?limit=10")
+  fetch((/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev")+"/api/listings?limit=10")
     .then(function(r){return r.json()})
     .then(function(d){
       items=(d.listings||[]).map(function(x){
@@ -8433,7 +8433,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
     var token=window.QamarzunaPi&&window.QamarzunaPi.apiToken?window.QamarzunaPi.apiToken():null;
     if(!token){status.textContent="سجل دخولك بـPi الأول من أول الصفحة.";return}
     status.textContent="جاري إرسال الإعلان...";
-    fetch((/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev")+"/api/listings",{
+    fetch((/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev")+"/api/listings",{
       method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
       body:JSON.stringify({
@@ -8579,7 +8579,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
 </script>
 <script>
 (function(){
-  var API=(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
+  var API=(/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
   [["realAdForm","realAdImage"],["serviceAdForm","serviceAdImage"]].forEach(function(pair){
     var form=document.getElementById(pair[0]);if(!form||document.getElementById(pair[1]))return;
     var label=document.createElement("label");label.textContent="صورة الإعلان (اختياري)";
@@ -8629,7 +8629,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
 </script>
 <script>
 (function(){
-  fetch((/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev") +"/api/listings?limit=50")
+  fetch((/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev") +"/api/listings?limit=50")
     .then(function(r){return r.json()})
     .then(function(d){
       var byTitle={};
@@ -8682,7 +8682,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
 </script>
 <script>
 (function(){
-  var API=(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
+  var API=(/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
   function token(){return window.QamarzunaPi&&window.QamarzunaPi.apiToken?window.QamarzunaPi.apiToken():null}
   function compress(file){
     return new Promise(function(resolve,reject){
@@ -8826,7 +8826,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
         var title=prompt("عنوان الإعلان الجديد");if(!title)return;
         var desc=prompt("وصف الإعلان الجديد");if(!desc)return;
         var token=window.QamarzunaPi&&QamarzunaPi.apiToken&&QamarzunaPi.apiToken();
-        fetch((/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev") +"/api/listings/"+archive.dataset.archive,{
+        fetch((/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev") +"/api/listings/"+archive.dataset.archive,{
           method:"PATCH",headers:{"content-type":"application/json",authorization:"Bearer "+token},
           body:JSON.stringify({title:title,description:desc})
         }).then(function(r){
@@ -8843,7 +8843,7 @@ renderMarket();renderTrade();renderWallet();renderP2p();renderSecurity();renderA
       btn.addEventListener("click",function(){
         var reason=prompt("سبب البلاغ");if(!reason)return;
         var token=window.QamarzunaPi&&QamarzunaPi.apiToken&&QamarzunaPi.apiToken();
-        fetch((/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev") +"/api/listings/"+contact.dataset.contact+"/report",{
+        fetch((/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev") +"/api/listings/"+contact.dataset.contact+"/report",{
           method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+token},
           body:JSON.stringify({reason:reason})
         }).then(function(r){btn.textContent=r.ok?"وصل البلاغ للإدارة ✅":"ما قدرناش نبعت البلاغ"});
@@ -8884,11 +8884,11 @@ document.addEventListener("input",function(e){
 });
 </script>
 <script>
-(function(){if(!/qamarzuna-test-app|qamarzuna5009/.test(location.hostname))return;
+(function(){if(!/qamarzuna-test-app-only/.test(location.hostname))return;
 var b=document.createElement("button");b.textContent="تجربة دفع Testnet — 0.01";
 b.style.cssText="padding:12px 16px;border:0;border-radius:999px;background:#6d28a8;color:#fff;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25)";
 b.onclick=function(){b.disabled=true;b.textContent="جارٍ فتح الدفع التجريبي...";
-function api(path,body){return fetch((/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev")+path,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.QamarzunaPi.apiToken()},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error(path+" "+r.status);return r.json()})}
+function api(path,body){return fetch((/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev")+path,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.QamarzunaPi.apiToken()},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error(path+" "+r.status);return r.json()})}
 window.QamarzunaPi.signIn().then(function(){return window.Pi.createPayment({amount:0.01,memo:"Qamarzuna Testnet payment test",metadata:{purpose:"qamarzuna_test_payment"}},{
 onReadyForServerApproval:function(id){api("/api/payments/approve",{paymentId:id}).catch(function(e){alert("فشل اعتماد الدفع: "+e.message)})},
 onReadyForServerCompletion:function(id,txid){api("/api/payments/complete",{paymentId:id,txid:txid}).then(function(){b.textContent="تمت تجربة الدفع ✅"}).catch(function(e){alert("فشل إكمال الدفع: "+e.message)})},
@@ -8960,7 +8960,7 @@ document.addEventListener("click",function(e){
 </script>
 <script>
 (function(){
-  var API=(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
+  var API=(/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
   var map={"أغذية":"food","ملابس":"clothes","إلكترونيات":"electronics","منزل":"home","جمال":"beauty","أطفال":"kids","رياضة":"sports","عناية":"care"};
   function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   document.addEventListener("click",function(e){
@@ -9013,7 +9013,7 @@ document.addEventListener("click",function(e){
   var COLORS=["#e53935","#43a047","#f9a825","#1e88e5"];
   var NAMES=["انت 🔴","الأخضر 🟢","الأصفر 🟡","الأزرق 🔵"];
   var state,overlay,boardEl,msgEl,diceBtn,diceEl,room=null,pollTimer=null;
-  var API=(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
+  var API=(/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
   function api(path,method,body){return window.QamarzunaPi.signIn().then(function(){return fetch(API+path,{method:method||"GET",headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.QamarzunaPi.apiToken()},body:body?JSON.stringify(body):undefined})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error((d.error&&d.error.message)||("HTTP "+r.status));return d})})}
   function playerName(c){if(room){var pl=room.players.filter(function(x){return x.color===c})[0];if(pl)return pl.username}return NAMES[c]}
   function setDice(n){var d=diceEl;if(!d)return;var pos={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n]||[0,2,3,5,6,8];var h="";for(var i=0;i<9;i++){var on=pos.indexOf(i)>=0;h+='<span style="position:absolute;width:14px;height:14px;border-radius:50%;background:'+(on?"radial-gradient(circle at 35% 30%,#4b5563,#111827)":"transparent")+';left:'+(10+(i%3)*20)+'px;top:'+(10+Math.floor(i/3)*20)+'px;box-shadow:'+(on?"inset 0 2px 3px rgba(0,0,0,.7)":"none")+'"></span>'}d.innerHTML=h;d.style.animation="none";void d.offsetWidth;d.style.animation="ludoDiceRoll .55s ease"}
@@ -9742,7 +9742,7 @@ document.addEventListener("click",function(e){
 </script>
 <script>
 (function(){
-  var API=(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
+  var API=(/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
   function api(path,method,body){return window.QamarzunaPi.signIn().then(function(){return fetch(API+path,{method:method||"GET",headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.QamarzunaPi.apiToken()},body:body?JSON.stringify(body):undefined})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error((d.error&&d.error.message)||("HTTP "+r.status));return d})})}
   function esc(v){return String(v==null?"":v).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   var overlay,room=null,pollTimer=null,state=null;
@@ -10076,7 +10076,7 @@ document.addEventListener("click",function(e){
 </script>
 <script>
 (function(){
-  var API=(/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
+  var API=(/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-api-test.abdoabdoh87.workers.dev":"https://qamarzuna-api-prod.abdoabdoh87.workers.dev");
   function api(path,method,body){return window.QamarzunaPi.signIn().then(function(){return fetch(API+path,{method:method||"GET",headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.QamarzunaPi.apiToken()},body:body?JSON.stringify(body):undefined})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error((d.error&&d.error.message)||("HTTP "+r.status));return d})})}
   function esc(v){return String(v==null?"":v).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   var overlay,room=null,pollTimer=null,state=null;
@@ -10438,7 +10438,7 @@ document.addEventListener("click",function(e){
   var share=document.getElementById("shareFab"),support=document.getElementById("supportFab");
   if(share)share.style.display="none";
   if(support)support.style.display="none";
-  var link=/qamarzuna-test-app|qamarzuna5009/.test(location.hostname)?"https://qamarzuna-test-app.abdoabdoh87.workers.dev/open.html":"https://qamarzuna5919.pinet.com";
+  var link=/qamarzuna-test-app-only/.test(location.hostname)?"https://qamarzuna-test-app.abdoabdoh87.workers.dev/open.html":"https://qamarzuna5919.pinet.com";
   var text="🌙 قمرزونا — عالمك للتسوق والخدمات على Pi Browser\nتسوق وخدمات وألعاب لودو ودومينو وجاكارو مع صحابك 🎲\n\n🎁 مكافآت QZC:\n📅 دخول يومي +10\n👀 تصفح +5 كل 10 دقائق\n📢 نشر إعلان +20\n⭐ تقييم +5\n👍 إعجاب +2\n🏆 فوز ألعاب: الأول +100 • التاني +60 • التالت +30\n\nادخل من الرابط:";
   function openShare(){
     var old=document.getElementById("shareMenu");if(old)old.remove();
@@ -10854,7 +10854,7 @@ setInterval(function(){
  b.onclick=function(){
    var old=document.getElementById("qzChatBox");if(old){old.remove();return;}
    var o=document.createElement("div");o.id="qzChatBox";
-   o.style.cssText="position:fixed;inset:70px 12px 100px 12px;z-index:999998;overflow:auto;background:linear-gradient(160deg,#4c1d95,#1e1b4b);border:3px solid #facc15;border-radius:26px;padding:18px;color:#fff;text-align:center";
+   o.style.cssText="position:fixed;inset:44px 0 0 0;z-index:999998;overflow:auto;background:linear-gradient(160deg,#4c1d95,#1e1b4b);border:3px solid #facc15;border-radius:26px;padding:18px;color:#fff;text-align:center";
    o.innerHTML='<h2 style="color:#fde68a">💬 دردشة قمرزونا</h2><p>ادخل كود الغرفة للدردشة مع الأعضاء قبل اللعب</p>'+
    '<input id="qzChatCode" placeholder="كود الغرفة" maxlength="8" style="width:80%;padding:14px;border-radius:999px;border:0;text-align:center;font-weight:900;text-transform:uppercase"><br>'+
    '<button id="qzChatJoin" style="width:80%;margin:12px 0;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:0;border-radius:999px;padding:14px;font-weight:900">✅ دخول الدردشة</button>'+
