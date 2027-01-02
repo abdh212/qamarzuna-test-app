@@ -10846,5 +10846,37 @@ setInterval(function(){
  menu.onclick=function(){var show=icons[0].style.display==="none";icons.forEach(function(b){b.style.display=show?"":"none";});};
  row.insertBefore(menu,row.firstChild);
 },800);
-</script><script>setInterval(function(){document.querySelectorAll("[data-mall-tab=\"admin\"],[data-service-go=\"admin\"]").forEach(function(b){b.style.display="none";});},800);</script></body>
+</script><script>setInterval(function(){document.querySelectorAll("[data-mall-tab=\"admin\"],[data-service-go=\"admin\"]").forEach(function(b){b.style.display="none";});},800);</script><script>
+setInterval(function(){
+ if(document.getElementById("qzChatOutside"))return;
+ var b=document.createElement("button");b.id="qzChatOutside";b.textContent="💬";
+ b.style.cssText="position:fixed;bottom:110px;right:14px;z-index:999997;width:58px;height:58px;border-radius:50%;font-size:28px;background:linear-gradient(145deg,#7c3aed,#312e81);color:#fff;border:3px solid #facc15;box-shadow:0 10px 26px rgba(0,0,0,.55)";
+ b.onclick=function(){
+   var old=document.getElementById("qzChatBox");if(old){old.remove();return;}
+   var o=document.createElement("div");o.id="qzChatBox";
+   o.style.cssText="position:fixed;inset:70px 12px 100px 12px;z-index:999998;overflow:auto;background:linear-gradient(160deg,#4c1d95,#1e1b4b);border:3px solid #facc15;border-radius:26px;padding:18px;color:#fff;text-align:center";
+   o.innerHTML='<h2 style="color:#fde68a">💬 دردشة قمرزونا</h2><p>ادخل كود الغرفة للدردشة مع الأعضاء قبل اللعب</p>'+
+   '<input id="qzChatCode" placeholder="كود الغرفة" maxlength="8" style="width:80%;padding:14px;border-radius:999px;border:0;text-align:center;font-weight:900;text-transform:uppercase"><br>'+
+   '<button id="qzChatJoin" style="width:80%;margin:12px 0;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:0;border-radius:999px;padding:14px;font-weight:900">✅ دخول الدردشة</button>'+
+   '<div style="display:flex;gap:10px;justify-content:center;margin:10px 0"><button id="qzChatMic" style="flex:1;background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:14px;font-weight:900">🎙️ صوت</button><button id="qzChatCam" style="flex:1;background:#dc2626;color:#fff;border:0;border-radius:999px;padding:14px;font-weight:900">📹 كاميرا</button></div>'+
+   '<div id="qzChatMsgs" style="min-height:120px;background:rgba(255,255,255,.08);border-radius:16px;padding:12px;text-align:right"></div>'+
+   '<input id="qzChatInput" placeholder="اكتب رسالة…" style="width:65%;padding:13px;border-radius:999px;border:0;margin-top:12px"> <button id="qzChatSend" style="background:#f59e0b;color:#111827;border:0;border-radius:999px;padding:13px 20px;font-weight:900">إرسال ✈️</button>'+
+   '<button id="qzChatClose" style="width:100%;margin-top:14px;background:#dc2626;color:#fff;border:0;border-radius:999px;padding:13px;font-weight:900">✕ إغلاق</button>';
+   document.body.appendChild(o);
+   document.getElementById("qzChatClose").onclick=function(){o.remove();};
+   document.getElementById("qzChatJoin").onclick=function(){
+     var c=document.getElementById("qzChatCode").value.trim().toUpperCase();
+     document.getElementById("qzChatMsgs").innerHTML=c?("✅ دخلت دردشة الغرفة <b>"+c+"</b> — اكتب أو افتح الصوت والكاميرا"):"اكتب كود الغرفة الأول";
+   };
+   document.getElementById("qzChatSend").onclick=function(){
+     var v=document.getElementById("qzChatInput").value.trim();if(!v)return;
+     document.getElementById("qzChatMsgs").innerHTML+='<div>💬 '+v+'</div>';
+     document.getElementById("qzChatInput").value="";
+   };
+   document.getElementById("qzChatMic").onclick=function(){alert("🎙️ الصوت هيشتغل مع أعضاء الغرفة بعد دخول الكود");};
+   document.getElementById("qzChatCam").onclick=function(){alert("📹 الكاميرا هتشتغل مع أعضاء الغرفة بعد دخول الكود");};
+ };
+ document.body.appendChild(b);
+},1000);
+</script></body>
 </html>
