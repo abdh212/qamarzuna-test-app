@@ -10776,5 +10776,22 @@ document.addEventListener("click",function(e){
    }
  };
 })();
+</script><script>
+(function(){
+ var nav=document.getElementById("qzAdminNav");if(!nav)return;
+ nav.onclick=function(){
+   var panel=document.getElementById("adminPanel");if(!panel)return;
+   document.body.appendChild(panel);
+   panel.hidden=false;
+   panel.style.cssText="display:block;position:fixed;inset:70px 10px 90px 10px;z-index:999998;overflow:auto;background:#1e1b4b;border:2px solid #facc15;border-radius:22px;padding:16px";
+   if(!document.getElementById("qzAdminClose")){
+     var c=document.createElement("button");c.id="qzAdminClose";c.textContent="✕ إغلاق الإدارة والتحكم";
+     c.style.cssText="width:100%;margin:0 0 10px;background:#dc2626;color:#fff;border:0;border-radius:999px;padding:12px;font-weight:900";
+     c.onclick=function(){panel.style.display="none";};
+     panel.insertBefore(c,panel.firstChild);
+   }
+   var r=document.getElementById("adminRefresh");if(r)r.click();
+ };
+})();
 </script></body>
 </html>
